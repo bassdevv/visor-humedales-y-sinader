@@ -23,4 +23,4 @@
 ## 4. Fase de Documentación y Pruebas
 - [x] Probar ejecución en servidor local estático con Python (`python -m http.server 8000`).
 - [x] Documentar toda la especificación bajo el estándar OpenSpec (`openspec/`).
-- [ ] Desplegar en GitHub Pages mediante repositorio remoto.
+- [x] Desplegar en GitHub Pages mediante repositorio remoto.

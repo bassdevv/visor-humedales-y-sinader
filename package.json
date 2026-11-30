@@ -1,0 +1,29 @@
+{
+  "name": "visor-humedales-y-sinader",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test \"tests/**/*.test.js\"",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "autoprefixer": "10.7.1",
+    "postcss": "8.5.34",
+    "tailwindcss": "3.4.19",
+    "vite": "^8.4.0"
+  },
+  "dependencies": {
+    "@mapbox/shp-write": "0.4.3",
+    "@turf/buffer": "7.0.0",
+    "@turf/circle": "7.0.0",
+    "@turf/dissolve": "7.0.0",
+    "@turf/flatten": "7.0.0",
+    "chart.js": "4.4.7",
+    "maplibre-gl": "6.20.0"
+  }
+}

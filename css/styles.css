@@ -1,3 +1,6 @@
+/* Orden de la cascada: MapLibre, estilos propios y Tailwind al final. */
+@import 'maplibre-gl/dist/maplibre-gl.css';
+
 :root {
   --glass-bg: rgba(255, 255, 255, 0.55);
   --glass-bg-strong: rgba(255, 255, 255, 0.72);
@@ -30,7 +33,6 @@ html.dark {
     radial-gradient(130% 100% at 0% 0%, var(--glass-accent), transparent 58%),
     linear-gradient(135deg, var(--glass-bg-strong), var(--glass-bg));
   backdrop-filter: blur(22px) saturate(150%);
-  -webkit-backdrop-filter: blur(22px) saturate(150%);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
   overflow: hidden;
@@ -48,7 +50,6 @@ html.dark {
   line-height: 1.35;
   color: #334155;
   backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
   transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
 }
 
@@ -122,7 +123,6 @@ html.dark select.glass-field option {
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.80) !important;
   backdrop-filter: blur(22px) saturate(160%);
-  -webkit-backdrop-filter: blur(22px) saturate(160%);
   border: 1px solid rgba(255, 255, 255, 0.65);
   box-shadow: 0 14px 40px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.55);
   font-family: inherit;
@@ -165,7 +165,6 @@ html.dark .maplibregl-popup-tip {
 .maplibregl-ctrl-group {
   background: var(--glass-bg-strong) !important;
   backdrop-filter: blur(20px) saturate(150%);
-  -webkit-backdrop-filter: blur(20px) saturate(150%);
   border: 1px solid var(--glass-border);
   border-radius: 14px;
   box-shadow: var(--glass-shadow);
@@ -184,6 +183,19 @@ html.dark .maplibregl-popup-tip {
   background: rgba(255, 255, 255, 0.30) !important;
 }
 
+/* Botón de centrar: mismo tamaño y tono de ícono que los controles nativos. */
+.maplibregl-ctrl-group .maplibregl-ctrl-fit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #333;
+}
+
+.maplibregl-ctrl-fit svg {
+  width: 15px;
+  height: 15px;
+}
+
 html.dark .maplibregl-ctrl-group button {
   filter: invert(1) brightness(1.5);
 }
@@ -195,7 +207,6 @@ html.dark .maplibregl-ctrl-group button:hover {
 .maplibregl-ctrl-attrib {
   background: var(--glass-bg-strong) !important;
   backdrop-filter: blur(16px) saturate(150%);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
   border: 1px solid var(--glass-border);
   border-radius: 10px;
   box-shadow: var(--glass-shadow);
@@ -297,7 +308,6 @@ html.dark .maplibregl-ctrl-attrib a {
   z-index: 20;
   background: rgba(2, 6, 23, 0.55);
   backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
 }
 
 /* Tablet y móvil: el panel de filtros se convierte en drawer */
@@ -395,3 +405,7 @@ html.dark .maplibregl-ctrl-attrib a {
     display: none;
   }
 }
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
