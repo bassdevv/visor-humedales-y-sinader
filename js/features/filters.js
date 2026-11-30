@@ -3,8 +3,8 @@ import {
   SECONDARY_TREATMENT_VALUES,
   PRIMARY_PROCESS_FIELD,
   SECONDARY_TREATMENT_FIELD
-} from './config.js';
-import { getUniqueSorted, countBy, setText } from './utils.js';
+} from '../core/config.js';
+import { getUniqueSorted, countBy, setText } from '../core/utils.js';
 import {
   getFilters,
   getView,
@@ -17,7 +17,7 @@ import {
   requestFitToCurrentResults,
   registerRenderHook,
   registerRegionChangeHook
-} from './state.js';
+} from '../core/state.js';
 
 // ==========================================
 // CONTADORES Y LEYENDAS

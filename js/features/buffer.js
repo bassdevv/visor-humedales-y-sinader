@@ -1,7 +1,7 @@
-import { map } from './map.js';
-import { BUFFER_CONFIG, CONFIG, SECONDARY_CONFIG } from './config.js';
-import { registerRenderHook } from './state.js';
-import { moveSecondaryToTop } from './layers.js';
+import { map } from '../map/map.js';
+import { BUFFER_CONFIG, CONFIG, SECONDARY_CONFIG } from '../core/config.js';
+import { registerRenderHook } from '../core/state.js';
+import { moveSecondaryToTop } from '../map/layers.js';
 import { getExportableFeatures } from './export.js';
 
 let turfPromise = null;

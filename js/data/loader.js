@@ -1,8 +1,8 @@
-import { CONFIG, SECONDARY_CONFIG, REGION_ALIASES } from './config.js';
-import { setDataset, renderViewer } from './state.js';
-import { escapeHtml, normalizeProperties } from './utils.js';
-import { populateFilterControls } from './filters.js';
-import { ensureMapLayers, fitMapToData } from './layers.js';
+import { CONFIG, SECONDARY_CONFIG, REGION_ALIASES } from '../core/config.js';
+import { setDataset, renderViewer } from '../core/state.js';
+import { escapeHtml, normalizeProperties } from '../core/utils.js';
+import { populateFilterControls } from '../features/filters.js';
+import { ensureMapLayers, fitMapToData } from '../map/layers.js';
 
 // Descarga y validación
 

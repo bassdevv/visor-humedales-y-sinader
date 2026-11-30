@@ -6,15 +6,15 @@ import {
   PROCESS_STYLES,
   DEFAULT_PROCESS_COLOR,
   HIGHLIGHT_CONFIG
-} from './config.js';
+} from '../core/config.js';
 import {
   getView,
   getSnapshot,
   getDataset,
   registerRenderHook,
   registerFitHandler
-} from './state.js';
-import { extendBounds, prefersReducedMotion, withCapa } from './utils.js';
+} from '../core/state.js';
+import { extendBounds, prefersReducedMotion, withCapa } from '../core/utils.js';
 
 // ==========================================
 // CAPA PRINCIPAL (HUMEDALES)

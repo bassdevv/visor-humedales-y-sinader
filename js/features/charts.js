@@ -1,4 +1,4 @@
-import { CHART_CONFIG, SECONDARY_STYLE, SECONDARY_TREATMENT_VALUES } from './config.js';
+import { CHART_CONFIG, SECONDARY_STYLE, SECONDARY_TREATMENT_VALUES } from '../core/config.js';
 import {
   getFilters,
   getSnapshot,
@@ -7,8 +7,8 @@ import {
   syncDashboardSummary,
   registerRenderHook,
   registerChartDataBuilder
-} from './state.js';
-import { highlightMatching, clearHighlight } from './layers.js';
+} from '../core/state.js';
+import { highlightMatching, clearHighlight } from '../map/layers.js';
 
 let chartJsPromise = null;
 let charts = {};

@@ -1,8 +1,8 @@
 import { map } from './map.js';
-import { CONFIG, DARK_BASEMAP_PALETTE } from './config.js';
+import { CONFIG, DARK_BASEMAP_PALETTE } from '../core/config.js';
 import { ensureMapLayers } from './layers.js';
-import { applyBufferToMap } from './buffer.js';
-import { applyChartTheme } from './charts.js';
+import { applyBufferToMap } from '../features/buffer.js';
+import { applyChartTheme } from '../features/charts.js';
 
 let currentStyle = 'satellite';
 let styleRestoreToken = 0;

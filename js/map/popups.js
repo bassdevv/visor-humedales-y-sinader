@@ -5,8 +5,8 @@ import {
   PROCESS_STYLES,
   DEFAULT_PROCESS_COLOR,
   SECONDARY_STYLE
-} from './config.js';
-import { escapeHtml, safeUrl, formatArea, formatTonnage } from './utils.js';
+} from '../core/config.js';
+import { escapeHtml, safeUrl, formatArea, formatTonnage } from '../core/utils.js';
 
 // ==========================================
 // POPUPS ATRIBUTIVOS

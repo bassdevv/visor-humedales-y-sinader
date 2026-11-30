@@ -1,6 +1,6 @@
-import { EXPORT_CONFIG } from './config.js';
-import { getFilters, getView, getSnapshot, registerRenderHook } from './state.js';
-import { withCapa, downloadBlob } from './utils.js';
+import { EXPORT_CONFIG } from '../core/config.js';
+import { getFilters, getView, getSnapshot, registerRenderHook } from '../core/state.js';
+import { withCapa, downloadBlob } from '../core/utils.js';
 
 let shpWritePromise = null;
 let exportInProgress = false;

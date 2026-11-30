@@ -1,10 +1,10 @@
-import { setBasemap } from './basemaps.js';
-import { fitToFilteredResults, scheduleFitToFilteredResults } from './layers.js';
-import { resizeCharts } from './charts.js';
-import { updateViewerState, requestFitToCurrentResults } from './state.js';
-import { toggleLegendValue, resetFilters } from './filters.js';
-import { runExport } from './export.js';
-import { toggleBufferBody, generateBuffer, clearBuffer } from './buffer.js';
+import { setBasemap } from '../map/basemaps.js';
+import { fitToFilteredResults, scheduleFitToFilteredResults } from '../map/layers.js';
+import { resizeCharts } from '../features/charts.js';
+import { updateViewerState, requestFitToCurrentResults } from '../core/state.js';
+import { toggleLegendValue, resetFilters } from '../features/filters.js';
+import { runExport } from '../features/export.js';
+import { toggleBufferBody, generateBuffer, clearBuffer } from '../features/buffer.js';
 
 export function initUi() {
   // ==========================================
