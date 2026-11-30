@@ -31,6 +31,23 @@ jobs:
         with:
           path: dist
 
+  # Pruebas de navegador. No bloquean el despliegue: dependen de servicios
+  # externos (teselas y estilos base); para hacerlas obligatorias, añadir e2e
+  # a "needs" del job deploy.
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+        env:
+          CI: true
+
   deploy:
     needs: build
     runs-on: ubuntu-latest
