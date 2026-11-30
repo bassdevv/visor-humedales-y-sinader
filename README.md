@@ -65,7 +65,7 @@ exportación y análisis de buffer.
 | Estilos | [Tailwind CSS 3](https://tailwindcss.com/) compilado con PostCSS (`darkMode: 'class'`) + `css/styles.css` |
 | Lógica | **Vanilla JS** con ES Modules y componentes HTML |
 | Build | [Vite](https://vite.dev/) (genera el sitio estático en `dist/`) |
-| Mapas | [MapLibre GL JS 4.7.1](https://maplibre.org/) |
+| Mapas | [MapLibre GL JS 6.20.0](https://maplibre.org/) |
 
 ## Tecnologías
 
@@ -79,9 +79,9 @@ exportación y análisis de buffer.
 | Arquitectura | Zero-Server (sin backend ni claves de API) |
 | Metodología | **Spec-Driven Development (SDD)** con **OpenSpec** |
 
-**Desarrollo**: `npm install` y `npm run dev`. `npm test` ejecuta las pruebas unitarias y
-`npm run build` genera `dist/`; la GitHub Action ejecuta ambos y publica en Pages en cada push
-a `main`.
+**Desarrollo**: `npm install` y `npm run dev`. `npm test` ejecuta las pruebas unitarias,
+`npm run test:e2e` las pruebas de navegador con Playwright y `npm run build` genera `dist/`. La
+GitHub Action ejecuta las pruebas, compila y publica en Pages en cada push a `main`.
 
 ---
 
