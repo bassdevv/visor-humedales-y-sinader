@@ -83,7 +83,7 @@ function setLayerStatus(elementId, ok, message) {
 
 export async function loadDatasets() {
   if (window.location.protocol === 'file:') {
-    setLayerStatus('layer-status', false, 'Abre el visor con un servidor local: python -m http.server 8000');
+    setLayerStatus('layer-status', false, 'Abre el visor con un servidor: npm run dev o npm run preview');
     setLayerStatus('secondary-status', false, 'Requiere servidor local');
     return;
   }

@@ -1,11 +1,4 @@
-import { defineComponent } from './define.js';
-
-// Tarjeta de análisis cruzado con los tres gráficos.
-defineComponent('dashboard-panel', {
-  attributes: {
-    class: 'glass-panel w-full shrink-0 rounded-2xl p-2.5'
-  },
-  template: `
+<div class="glass-panel w-full shrink-0 rounded-2xl p-2.5">
   <div class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
     <h2 class="text-xs font-semibold text-slate-800 dark:text-slate-100">Análisis cruzado</h2>
     <span id="dashboard-summary" class="text-[10px] text-slate-500 dark:text-slate-400"></span>
@@ -40,5 +33,4 @@ defineComponent('dashboard-panel', {
       <p id="chart-rubro-summary" class="sr-only"></p>
     </section>
   </div>
-`
-});
+</div>

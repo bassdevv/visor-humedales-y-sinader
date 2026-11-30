@@ -1,12 +1,4 @@
-import { defineComponent } from './define.js';
-
-// Selector de mapa base: satélite, claro y oscuro.
-defineComponent('basemap-switcher', {
-  attributes: {
-    id: 'view-modes',
-    class: 'absolute top-4 right-4 z-10 pointer-events-auto glass-panel p-1 rounded-2xl flex items-center gap-0.5'
-  },
-  template: `
+<div id="view-modes" class="absolute top-4 right-4 z-10 pointer-events-auto glass-panel p-1 rounded-2xl flex items-center gap-0.5">
   <button
     id="btn-satellite"
     type="button"
@@ -43,5 +35,4 @@ defineComponent('basemap-switcher', {
       <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path>
     </svg>
   </button>
-`
-});
+</div>

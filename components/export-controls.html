@@ -1,11 +1,4 @@
-import { defineComponent } from './define.js';
-
-// Botones de descarga en GeoJSON y Shapefile.
-defineComponent('export-controls', {
-  attributes: {
-    class: 'block border-t border-white/40 dark:border-white/10 pt-2'
-  },
-  template: `
+<div class="border-t border-white/40 dark:border-white/10 pt-2">
   <div class="flex items-center gap-1.5">
     <button id="btn-export-geojson" type="button" disabled class="export-btn" title="Descargar entidades filtradas en GeoJSON">
       <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -25,5 +18,4 @@ defineComponent('export-controls', {
     </button>
   </div>
   <p id="export-status" role="status" aria-live="polite" class="mt-1 min-h-[0.85rem] text-[10px] leading-tight text-slate-500 dark:text-slate-400"></p>
-`
-});
+</div>

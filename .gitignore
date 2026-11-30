@@ -5,6 +5,7 @@ desktop.ini
 .vscode/
 .idea/
 
-# Node (aunque el proyecto no requiere build)
+# Node y build
 node_modules/
 npm-debug.log*
+dist/
