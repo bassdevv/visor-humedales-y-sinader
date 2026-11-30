@@ -1,4 +1,4 @@
-import { CHART_CONFIG, SECONDARY_STYLE, SECONDARY_TREATMENT_VALUES } from '../core/config.js';
+import { SECONDARY_STYLE, SECONDARY_TREATMENT_VALUES } from '../core/config.js';
 import {
   getFilters,
   getSnapshot,
@@ -62,17 +62,15 @@ function matchesTreatment(props, treatment) {
   return value === treatment;
 }
 
+// Chart.js se descarga como chunk aparte la primera vez que se necesita.
 function loadChartJs() {
-  if (window.Chart) return Promise.resolve(window.Chart);
-  if (chartJsPromise) return chartJsPromise;
-  chartJsPromise = new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = CHART_CONFIG.url;
-    script.async = true;
-    script.onload = () => (window.Chart ? resolve(window.Chart) : reject(new Error('Chart.js no disponible')));
-    script.onerror = () => reject(new Error('No se pudo cargar Chart.js'));
-    document.head.appendChild(script);
-  });
+  if (!chartJsPromise) {
+    chartJsPromise = import('chart.js/auto')
+      .then((module) => module.default)
+      .catch(() => {
+        throw new Error('No se pudo cargar Chart.js');
+      });
+  }
   return chartJsPromise;
 }
 

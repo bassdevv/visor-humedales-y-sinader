@@ -9,16 +9,21 @@ let bufferData = null;
 let bufferInProgress = false;
 let pendingBufferApply = false;
 
+// Turf se descarga bajo demanda y solo con los módulos que usa el buffer.
 function loadTurf() {
-  if (window.turf) return Promise.resolve(window.turf);
-  if (turfPromise) return turfPromise;
-  turfPromise = new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = BUFFER_CONFIG.turfUrl;
-    script.onload = () => resolve(window.turf);
-    script.onerror = () => reject(new Error('No se pudo cargar Turf.js'));
-    document.head.appendChild(script);
-  });
+  if (!turfPromise) {
+    turfPromise = Promise.all([
+      import('@turf/circle'),
+      import('@turf/buffer'),
+      import('@turf/dissolve'),
+      import('@turf/flatten')
+    ])
+      .then(([{ circle }, { buffer }, { dissolve }, { flatten }]) => ({ circle, buffer, dissolve, flatten }))
+      .catch(() => {
+        turfPromise = null;
+        throw new Error('No se pudo cargar Turf.js');
+      });
+  }
   return turfPromise;
 }
 

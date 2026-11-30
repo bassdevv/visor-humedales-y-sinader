@@ -120,7 +120,6 @@ export const HIGHLIGHT_CONFIG = {
 };
 
 export const EXPORT_CONFIG = {
-  shpWriteUrl: 'https://unpkg.com/@mapbox/shp-write@latest/shpwrite.js',
   filenamePrefix: 'datos-filtrados',
   shpTypeNames: { point: 'establecimientos', polygon: 'humedales' },
   numericFields: ['sup_ha', 'toneladas', 'id_vu'],
@@ -152,12 +151,7 @@ export const EXPORT_CONFIG = {
   }
 };
 
-export const CHART_CONFIG = {
-  url: 'https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js'
-};
-
 export const BUFFER_CONFIG = {
-  turfUrl: 'https://unpkg.com/@turf/turf@7.0.0/turf.min.js',
   sourceId: 'buffer-source',
   layers: { fill: 'buffer-fill', line: 'buffer-line' },
   steps: 16,

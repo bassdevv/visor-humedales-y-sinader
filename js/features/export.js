@@ -47,16 +47,16 @@ function buildExportMetadata(features) {
   };
 }
 
+// shp-write se descarga bajo demanda la primera vez que se exporta a Shapefile.
 function loadShpWrite() {
-  if (window.shpwrite) return Promise.resolve(window.shpwrite);
-  if (shpWritePromise) return shpWritePromise;
-  shpWritePromise = new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = EXPORT_CONFIG.shpWriteUrl;
-    script.onload = () => resolve(window.shpwrite);
-    script.onerror = () => reject(new Error('No se pudo cargar la librería de Shapefile'));
-    document.head.appendChild(script);
-  });
+  if (!shpWritePromise) {
+    shpWritePromise = import('@mapbox/shp-write')
+      .then((module) => module.default || module)
+      .catch(() => {
+        shpWritePromise = null;
+        throw new Error('No se pudo cargar la librería de Shapefile');
+      });
+  }
   return shpWritePromise;
 }
 

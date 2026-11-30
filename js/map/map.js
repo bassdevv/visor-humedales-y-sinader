@@ -1,3 +1,4 @@
+import maplibregl from 'maplibre-gl';
 import { CONFIG } from '../core/config.js';
 
 // ==========================================

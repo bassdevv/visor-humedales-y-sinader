@@ -1,3 +1,4 @@
+import maplibregl from 'maplibre-gl';
 import { map, isStyleReady, whenStyleReady } from './map.js';
 import {
   CONFIG,
