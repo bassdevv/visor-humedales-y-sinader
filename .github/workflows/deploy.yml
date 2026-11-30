@@ -1,4 +1,4 @@
-# Compila con Vite y publica dist/ en GitHub Pages en cada push a main.
+# Prueba, compila con Vite y publica dist/ en GitHub Pages en cada push a main.
 name: Deploy
 
 on:
@@ -25,6 +25,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm test
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
