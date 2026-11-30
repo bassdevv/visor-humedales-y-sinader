@@ -43,3 +43,14 @@
 - [x] Corregir la actualización del mapa durante el movimiento: usar `style.load` (`isStyleReady`) en lugar de `isStyleLoaded()`, que es falso mientras cargan teselas.
 - [x] Restaurar las capas tras cambiar el mapa base en `style.load`, sin esperar `idle` ni el respaldo de 2,5 s.
 - [x] Redondear las coordenadas de humedales a 6 decimales (3,69 MB a 1,93 MB; 0,49 MB comprimido).
+
+## 6. Producción
+
+- [x] Instalar MapLibre GL JS, Chart.js, Turf.js (solo `circle`, `buffer`, `dissolve`, `flatten`) y shp-write como dependencias npm con versión exacta; shp-write deja de usar `@latest`.
+- [x] Cargar Chart.js, Turf.js y shp-write con `import()` dinámico como chunks separados.
+- [x] Separar MapLibre en un chunk propio para aprovechar la caché del navegador.
+- [x] Compilar Tailwind con PostCSS en lugar del Play CDN, conservando el orden de la cascada.
+- [x] Eliminar los prefijos `-webkit-backdrop-filter` manuales: el minificador descartaba la propiedad estándar y se perdía el efecto vidrio.
+- [x] Añadir favicon.
+- [x] Verificar estilos calculados de 522 elementos de la interfaz y 16 controles del mapa contra la versión original (sin diferencias).
+- [x] Verificar que el build no pide scripts ni hojas de estilo a CDNs externos.

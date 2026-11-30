@@ -62,7 +62,7 @@ exportación y análisis de buffer.
 | Capa | Tecnología |
 | --- | --- |
 | Estructura | HTML5 semántico |
-| Estilos | [Tailwind CSS 3](https://tailwindcss.com/) vía CDN (`darkMode: 'class'`) + `css/styles.css` |
+| Estilos | [Tailwind CSS 3](https://tailwindcss.com/) compilado con PostCSS (`darkMode: 'class'`) + `css/styles.css` |
 | Lógica | **Vanilla JS** con ES Modules y componentes HTML |
 | Build | [Vite](https://vite.dev/) (genera el sitio estático en `dist/`) |
 | Mapas | [MapLibre GL JS 4.7.1](https://maplibre.org/) |
@@ -71,9 +71,9 @@ exportación y análisis de buffer.
 
 | Uso | Tecnología |
 | --- | --- |
-| Gráficos | [Chart.js 4.4.7](https://www.chartjs.org/) (dashboard, carga bajo demanda por CDN) |
+| Gráficos | [Chart.js 4.4.7](https://www.chartjs.org/) (dashboard, carga bajo demanda) |
 | Geoespacial | [Turf.js 7.0](https://turfjs.org/) (buffers, carga bajo demanda) |
-| Export Shapefile | [@mapbox/shp-write](https://github.com/mapbox/shp-write) (carga bajo demanda) |
+| Export Shapefile | [@mapbox/shp-write 0.4.3](https://github.com/mapbox/shp-write) (carga bajo demanda) |
 | Datos | GeoJSON estático (`public/data/*.geojson`) |
 | Hosting | GitHub Pages, publicado con GitHub Actions |
 | Arquitectura | Zero-Server (sin backend ni claves de API) |
