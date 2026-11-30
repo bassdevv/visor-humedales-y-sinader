@@ -61,3 +61,9 @@
 - [x] Añadir 32 pruebas con `node:test` para utilidades, estado (predicado, normalización, congelado, coalescencia, caché por capa), agregaciones y normalización.
 - [x] Añadir `npm test` y ejecutarlo en el workflow antes del build.
 - [x] Verificar que las pruebas detectan errores introducidos a propósito (5 de 5 mutaciones detectadas).
+
+## 8. Documentación
+
+- [x] Documentar cada función con un comentario breve en español (141 funciones).
+- [x] Reemplazar los separadores de bloque por una línea `// Zona`.
+- [x] Documentar las constantes exportadas de `config.js`.

@@ -5,22 +5,6 @@ Proveer un visor web geoespacial interactivo, de alto impacto visual y con arqui
 
 ## Requirements
 
-### Requirement: Arquitectura Zero-Server modular sin paso de build
-The system SHALL be served as static files with `index.html` as the single entrypoint containing the HTML structure and Tailwind CSS via CDN. The custom CSS SHALL live in `css/styles.css`, and the Vanilla JavaScript SHALL be organized into ES modules under `js/` loaded natively through `<script type="module">`, without requiring a compilation, bundling or backend runtime.
-
-#### Scenario: Carga sin bundler
-- **GIVEN** an HTTP static server or GitHub Pages environment
-- **WHEN** the root `index.html` file is loaded by a modern browser
-- **THEN** the browser loads `js/main.js` and resolves the ES module graph under `js/` natively, without a bundler
-- **AND** the application initializes completely without server-side rendering or backend dependencies.
-
-#### Scenario: Módulos por dominio
-- **GIVEN** the JavaScript is split by domain (configuración, estado, mapa, capas, filtros, gráficos, exportación, buffer, UI)
-- **WHEN** a developer modifies one module
-- **THEN** the change is isolated to that module and its public exports, without touching a monolithic script.
-
----
-
 ### Requirement: Consumo de Capas Geoespaciales Locales/GitHub Pages
 The system SHALL fetch GeoJSON datasets using relative URLs (`./data/humedales.geojson`) served directly by the static host, avoiding cross-origin (CORS) complications.
 
@@ -41,7 +25,7 @@ The system SHALL provide seamless switching between at least three basemap style
 - **GIVEN** the user selects a new basemap style button (e.g., "Claro" or "Oscuro")
 - **WHEN** the new style is applied via `map.setStyle()`
 - **THEN** the underlying map tiles update
-- **AND** once the new style is idle, the data sources, layers, highlight and buffer are restored with the current filters and visibility.
+- **AND** as soon as the new style is loaded (`style.load`), without waiting for its tiles, the data sources, layers, highlight and buffer are restored with the current filters and visibility.
 
 ### Requirement: Interactividad y Popups Atributivos
 The system SHALL display informative, styled popups when clicking vector features (points, polygons), presenting all relevant feature properties dynamically.
@@ -223,6 +207,12 @@ The derived secondary artifact SHALL contain only valid, deduplicated features a
 - **THEN** the artifact is at most 5 MiB uncompressed
 - **AND** the primary map remains interactive while the secondary layer loads.
 
+#### Scenario: Precisión de coordenadas
+- **GIVEN** the wetlands artifact `humedales.geojson`
+- **WHEN** it is published
+- **THEN** coordinates are stored with at most 6 decimal places (~11 cm)
+- **AND** consecutive duplicate vertices are removed while every ring keeps at least four positions.
+
 ### Requirement: Exportación íntegramente en el cliente
 
 The system SHALL generate export files entirely in the browser from the already-loaded data, without a backend, database, API key, or an additional data download.
@@ -321,14 +311,14 @@ The system SHALL provide generation feedback and SHALL disable the export contro
 - **AND** the controls return to their normal state.
 
 #### Scenario: Fallo de la dependencia
-- **GIVEN** the Shapefile library cannot be loaded from its CDN
+- **GIVEN** the Shapefile library chunk cannot be downloaded
 - **WHEN** the user requests the Shapefile export
 - **THEN** an error message is shown
 - **AND** the filters, layers, popups and GeoJSON export keep working.
 
 ### Requirement: Fuente única de verdad para los filtros
 
-The system SHALL maintain exactly one authoritative in-memory filter state that drives the map, the charts, the counters, the legends, the export, and the `viewer:filtered` event.
+The system SHALL maintain exactly one authoritative in-memory filter state that drives the map, the charts, the counters, the legends, and the export.
 
 #### Scenario: El DOM no es estado
 - **GIVEN** the filter controls (inputs, selects, legend toggles) are rendered in the DOM
@@ -342,13 +332,17 @@ The system SHALL maintain exactly one authoritative in-memory filter state that 
 - **THEN** the change is applied through a single update entry point
 - **AND** exactly one derivation and one render are triggered for that state change.
 
+#### Scenario: Estado de solo lectura
+- **GIVEN** any module other than the state module
+- **WHEN** it reads the filters, the layer visibility, the loaded datasets or the derived snapshot
+- **THEN** it receives frozen, read-only values through accessor functions
+- **AND** the only way to change filters or visibility is the single update entry point.
+
 #### Scenario: Sin resultados divergentes
 - **GIVEN** any combination of active filters
 - **WHEN** the map, counters, charts and export are rendered
 - **THEN** all consume the same derived snapshot
 - **AND** no view computes its own filtered subset.
-
----
 
 ### Requirement: Filtrado unificado sin lógica duplicada
 
@@ -377,9 +371,7 @@ The system SHALL define filter semantics once and SHALL feed the map and the cha
 - **WHEN** the charts are rendered
 - **THEN** the charts still reflect the active filters
 - **AND** the hidden layer is identified as hidden in the dashboard
-- **AND** the visibility change does not emit a new filtered-data event.
-
----
+- **AND** the visibility change does not alter the filter state.
 
 ### Requirement: Dashboard analítico de tres gráficos
 
@@ -449,15 +441,13 @@ The system SHALL update the charts when viewer filters change and SHALL update t
 - **GIVEN** the dashboard is visible
 - **WHEN** the user hovers over a chart element
 - **THEN** the corresponding features are highlighted on the map
-- **AND** the filter state, counters, charts and `viewer:filtered` event do not change.
+- **AND** the filter state, counters and charts do not change.
 
 #### Scenario: Sin ciclos de actualización
 - **GIVEN** a chart-triggered filter update
 - **WHEN** the charts are programmatically re-rendered
 - **THEN** no new filter update or click event is emitted
 - **AND** repeated equal selections are idempotent.
-
----
 
 ### Requirement: Dimensión de filtro `rubro`
 
@@ -490,7 +480,7 @@ The system SHALL expose `rubro` as a visible, resettable filter that applies onl
 
 ### Requirement: Chart.js íntegramente en el cliente
 
-The system SHALL render the charts with Chart.js loaded from a CDN using a fixed version, without a backend, build step, API key, or additional data download.
+The system SHALL render the charts with Chart.js installed as a pinned npm dependency and downloaded on demand as a separate chunk of the bundle, without a backend, API key, or additional data download.
 
 #### Scenario: Carga asíncrona
 - **GIVEN** the viewer is loading from a static host
@@ -505,12 +495,10 @@ The system SHALL render the charts with Chart.js loaded from a CDN using a fixed
 - **AND** they are not destroyed and recreated on every update.
 
 #### Scenario: Fallo de la CDN
-- **GIVEN** Chart.js cannot be loaded
+- **GIVEN** the Chart.js chunk cannot be downloaded
 - **WHEN** the dashboard initialization fails
 - **THEN** the dashboard shows a controlled error message
 - **AND** the map, filters, popups, basemaps and export remain fully functional.
-
----
 
 ### Requirement: El mapa sigue siendo el elemento principal
 
@@ -552,13 +540,24 @@ The system SHALL provide accessible chart summaries and SHALL keep filter update
 - **WHEN** a filter changes
 - **THEN** filtering and aggregation run in a single pass over the in-memory data
 - **AND** render updates are coalesced per frame
-- **AND** chart and map updates are skipped when the derived data did not change.
+- **AND** a layer is derived again only when one of the filters that affect it changed
+- **AND** a map source receives `setData` only when its filtered subset changed, so a change in `tratamiento` or `rubro` does not resend the wetlands.
+
+#### Scenario: Cambio de filtro con el mapa en movimiento
+- **GIVEN** the map is panning, zooming or loading tiles
+- **WHEN** a filter changes
+- **THEN** the map sources are updated in the same render as counters and charts
+- **AND** the map shows the same features as the derived snapshot.
+
+#### Scenario: Centroides precalculados
+- **GIVEN** the wetland centroids used at low zoom
+- **WHEN** the filters change
+- **THEN** each centroid is computed once per wetland and reused.
 
 #### Scenario: Sin regresiones
 - **GIVEN** the new dashboard is active
 - **WHEN** the user interacts with existing features
-- **THEN** search, filters, legends, visibility toggles, popups, basemaps, navigation and export behave as before
-- **AND** `viewer:filtered` is emitted once per accepted filter change with the current snapshot.
+- **THEN** search, filters, legends, visibility toggles, popups, basemaps, navigation and export behave as before.
 
 ### Requirement: Generación de buffer íntegramente en el cliente
 
@@ -718,7 +717,7 @@ The system SHALL provide generation feedback and SHALL keep the viewer responsiv
 - **AND** the clear control becomes available.
 
 #### Scenario: Fallo de la dependencia
-- **GIVEN** Turf.js cannot be loaded from its CDN
+- **GIVEN** the Turf.js chunk cannot be downloaded
 - **WHEN** the user requests a buffer
 - **THEN** an error message is shown
 - **AND** the filters, layers, popups and exports keep working.
@@ -739,3 +738,86 @@ The system SHALL display the Satellite style option as active when the map initi
 - **GIVEN** the map initializes with the Satellite style
 - **WHEN** the viewer finishes loading
 - **THEN** the "Satélite" button is shown as active and the other style buttons remain inactive.
+
+### Requirement: Arquitectura Zero-Server con build estático
+The system SHALL be published as static files generated by Vite (`npm run build` into `dist/`) and deployed to GitHub Pages by a GitHub Actions workflow, without a backend, database or API keys. The JavaScript SHALL be Vanilla ES modules grouped by layer.
+
+#### Scenario: Sitio estático en GitHub Pages
+- **GIVEN** a push to `main`
+- **WHEN** the deploy workflow runs `npm ci` and `npm run build`
+- **THEN** `dist/` is published to GitHub Pages
+- **AND** the site works from the repository subpath because asset and data URLs are relative.
+
+#### Scenario: Módulos por capa
+- **GIVEN** the JavaScript is grouped as `core/` (configuración, estado, utilidades), `data/` (carga), `map/` (mapa, mapas base, capas, popups), `features/` (filtros, gráficos, exportación, buffer) and `ui/` (eventos y montaje de componentes)
+- **WHEN** a developer modifies one module
+- **THEN** the change is isolated to that module and its public exports.
+
+#### Scenario: Dependencias empaquetadas
+- **GIVEN** the production build
+- **WHEN** the site loads
+- **THEN** MapLibre GL JS, Chart.js, Turf.js and shp-write come from the bundle, installed as npm dependencies with exact versions
+- **AND** Chart.js, Turf.js and shp-write are separate chunks downloaded only when first used
+- **AND** no script or stylesheet is requested from a third-party CDN.
+
+#### Scenario: Tailwind compilado
+- **GIVEN** the Tailwind classes used in `index.html`, `components/` and `js/`
+- **WHEN** the site is built
+- **THEN** Tailwind CSS is compiled into the stylesheet instead of being generated in the browser
+- **AND** the cascade order is MapLibre, then `css/styles.css`, then Tailwind.
+
+### Requirement: Interfaz en componentes HTML
+`index.html` SHALL only declare the page layout and the interface components. Each component SHALL be an HTML file under `components/` that is imported into the bundle and mounted before the interface is initialized.
+
+#### Scenario: Componentes HTML
+- **GIVEN** `index.html` declares the panels with custom tags (`<filter-panel>`, `<dashboard-panel>`, `<basemap-switcher>`, `<status-card>`, among others)
+- **WHEN** `js/main.js` mounts the components
+- **THEN** each tag is replaced by the content of `components/<tag>.html`, including nested components
+- **AND** the markup is part of the bundle, so no extra network requests are made
+- **AND** adding a component only requires a new file in `components/` and its tag in the HTML.
+
+### Requirement: Carga inicial coordinada
+The system SHALL download both datasets in parallel, wait for both results, and then populate the controls, add the map layers and render the viewer exactly once.
+
+#### Scenario: Render inicial único
+- **GIVEN** the map style has loaded
+- **WHEN** both datasets finish downloading
+- **THEN** the filter controls are populated once
+- **AND** the derived snapshot is computed and rendered once with both layers.
+
+#### Scenario: Falla parcial
+- **GIVEN** one of the two datasets cannot be downloaded or is not a valid FeatureCollection
+- **WHEN** the initial load completes
+- **THEN** the other layer is loaded and fully operable
+- **AND** the status card shows the error for the failed layer.
+
+#### Scenario: Identificadores únicos
+- **GIVEN** the sources use `cod_humedal` and `id_vu` as `promoteId`
+- **WHEN** a dataset is loaded
+- **THEN** the identifiers are checked for uniqueness
+- **AND** a console warning reports how many are repeated, if any.
+
+#### Scenario: Restauración tras cambio de estilo
+- **GIVEN** the user switches the basemap
+- **WHEN** the new style is ready
+- **THEN** sources and layers are re-added and filled from the current snapshot
+- **AND** the snapshot is not derived again.
+
+### Requirement: Pruebas automatizadas de la lógica
+The system SHALL cover the pure logic (filter predicate and normalization, derived snapshot, chart aggregations, data normalization and utilities) with unit tests that run in Node without a browser, and the deploy workflow SHALL run them before building.
+
+#### Scenario: Ejecución local
+- **GIVEN** a developer with the dependencies installed
+- **WHEN** they run `npm test`
+- **THEN** the tests under `tests/` run with `node:test`, without additional test dependencies.
+
+#### Scenario: Bloqueo del despliegue
+- **GIVEN** a push to `main`
+- **WHEN** a unit test fails
+- **THEN** the workflow stops before `npm run build`
+- **AND** the site is not published.
+
+#### Scenario: Lógica separada del DOM y del mapa
+- **GIVEN** the chart aggregations and the data normalization
+- **WHEN** they are imported by the tests
+- **THEN** they live in modules without DOM or MapLibre dependencies (`features/chart-data.js`, `data/normalize.js`).
