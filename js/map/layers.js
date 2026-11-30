@@ -1,4 +1,4 @@
-import maplibregl from 'maplibre-gl';
+import { LngLatBounds } from 'maplibre-gl';
 import { map, isStyleReady, whenStyleReady } from './map.js';
 import {
   CONFIG,
@@ -37,7 +37,7 @@ function centroidOf(feature) {
   if (centroidCache.has(feature)) return centroidCache.get(feature);
   let centroid = null;
   if (feature.geometry) {
-    const bounds = new maplibregl.LngLatBounds();
+    const bounds = new LngLatBounds();
     extendBounds(bounds, feature.geometry.coordinates);
     if (!bounds.isEmpty()) {
       const center = bounds.getCenter();
@@ -365,7 +365,7 @@ function renderMapData() {
 export function fitMapToData(features) {
   if (!Array.isArray(features) || features.length === 0) return;
 
-  const bounds = new maplibregl.LngLatBounds();
+  const bounds = new LngLatBounds();
   features.forEach((feature) => {
     if (feature.geometry) extendBounds(bounds, feature.geometry.coordinates);
   });
@@ -384,18 +384,22 @@ export function fitMapToData(features) {
 
 let fitResultsTimer = null;
 
-// Encuadra de inmediato los humedales filtrados.
+// Encuadra de inmediato las entidades filtradas de las capas visibles.
 export function fitToFilteredResults() {
   if (fitResultsTimer) {
     clearTimeout(fitResultsTimer);
     fitResultsTimer = null;
   }
   const snapshot = getSnapshot();
-  if (!snapshot || !snapshot.humedales.filtered.length) return;
-  fitMapToData(snapshot.humedales.filtered);
+  if (!snapshot) return;
+  const view = getView();
+  fitMapToData([
+    ...(view.humedales ? snapshot.humedales.filtered : []),
+    ...(view.establecimientos ? snapshot.establecimientos.filtered : [])
+  ]);
 }
 
-// Encuadra los humedales filtrados tras 400 ms sin cambios; se usa al escribir en la búsqueda.
+// Encuadra los resultados tras 400 ms sin cambios; se usa al escribir en la búsqueda.
 export function scheduleFitToFilteredResults() {
   if (fitResultsTimer) clearTimeout(fitResultsTimer);
   fitResultsTimer = setTimeout(() => {
@@ -404,14 +408,5 @@ export function scheduleFitToFilteredResults() {
   }, 400);
 }
 
-// Encuadra las entidades filtradas de ambas capas.
-function fitToCurrentResultsNow() {
-  const snapshot = getSnapshot();
-  if (!snapshot) return;
-  const features = [...snapshot.humedales.filtered, ...snapshot.establecimientos.filtered];
-  if (!features.length) return;
-  fitMapToData(features);
-}
-
 registerRenderHook(renderMapData);
-registerFitHandler(fitToCurrentResultsNow);
+registerFitHandler(fitToFilteredResults);

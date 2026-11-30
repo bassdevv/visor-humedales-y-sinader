@@ -1,10 +1,15 @@
-import maplibregl from 'maplibre-gl';
+import { Map as MapLibreMap, setWorkerUrl } from 'maplibre-gl';
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import { CONFIG } from '../core/config.js';
 
 // Inicialización del mapa
 
+// MapLibre busca su worker junto a su propio módulo, que en el bundle no existe;
+// Vite copia el worker como archivo aparte y se le indica su URL.
+setWorkerUrl(workerUrl);
+
 // Instancia única del mapa, centrada en Chile.
-export const map = new maplibregl.Map({
+export const map = new MapLibreMap({
   container: 'map',
   style: CONFIG.styles.satellite,
   center: [-71.0, -35.7], // Centro aproximado de Chile continental

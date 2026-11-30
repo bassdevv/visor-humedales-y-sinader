@@ -1,4 +1,4 @@
-import maplibregl from 'maplibre-gl';
+import { NavigationControl } from 'maplibre-gl';
 import { map } from './map.js';
 
 const FIT_ICON = `
@@ -11,7 +11,7 @@ const FIT_ICON = `
   </svg>`;
 
 // Control de navegación de MapLibre con un botón extra para centrar en los resultados.
-class NavigationWithFitControl extends maplibregl.NavigationControl {
+class NavigationWithFitControl extends NavigationControl {
   // onFit se ejecuta al pulsar el botón de centrar.
   constructor(options, onFit) {
     super(options);

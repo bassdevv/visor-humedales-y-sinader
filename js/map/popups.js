@@ -1,4 +1,4 @@
-import maplibregl from 'maplibre-gl';
+import { Popup } from 'maplibre-gl';
 import { map } from './map.js';
 import {
   CONFIG,
@@ -98,7 +98,7 @@ map.on('click', (event) => {
   if (map.getLayer(secondaryLayerId)) {
     const secondaryFeatures = map.queryRenderedFeatures(event.point, { layers: [secondaryLayerId] });
     if (secondaryFeatures.length) {
-      new maplibregl.Popup({ closeButton: true, maxWidth: '320px' })
+      new Popup({ closeButton: true, maxWidth: '320px' })
         .setLngLat(event.lngLat)
         .setHTML(buildSecondaryPopupHtml(secondaryFeatures[0].properties || {}))
         .addTo(map);
@@ -112,7 +112,7 @@ map.on('click', (event) => {
   const features = map.queryRenderedFeatures(event.point, { layers });
   if (!features.length) return;
 
-  new maplibregl.Popup({ closeButton: true, maxWidth: '320px' })
+  new Popup({ closeButton: true, maxWidth: '320px' })
     .setLngLat(event.lngLat)
     .setHTML(buildPopupHtml(features[0].properties || {}))
     .addTo(map);

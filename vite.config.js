@@ -6,9 +6,9 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     emptyOutDir: true,
-    // MapLibre ocupa ~800 kB por sí solo; va en un chunk propio para que el
+    // MapLibre ocupa ~1,1 MB por sí solo; va en un chunk propio para que el
     // navegador lo mantenga en caché aunque cambie el código de la aplicación.
-    chunkSizeWarningLimit: 850,
+    chunkSizeWarningLimit: 1100,
     rolldownOptions: {
       output: {
         codeSplitting: {
