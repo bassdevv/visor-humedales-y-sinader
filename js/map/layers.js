@@ -17,9 +17,9 @@ import {
 } from '../core/state.js';
 import { extendBounds, prefersReducedMotion, withCapa } from '../core/utils.js';
 
-// ==========================================
-// CAPA PRINCIPAL (HUMEDALES)
-// ==========================================
+// Capa principal (humedales)
+
+// Expresión de color por proceso del humedal. kind: 'fill' o 'line'.
 function buildProcessColorExpression(kind) {
   const expression = ['match', ['get', 'proceso_humedal_urbano']];
   Object.entries(PROCESS_STYLES).forEach(([process, colors]) => {
@@ -32,6 +32,7 @@ function buildProcessColorExpression(kind) {
 // Centroide de cada humedal, calculado una sola vez por entidad.
 const centroidCache = new WeakMap();
 
+// Centro del rectángulo envolvente del humedal, en caché por entidad.
 function centroidOf(feature) {
   if (centroidCache.has(feature)) return centroidCache.get(feature);
   let centroid = null;
@@ -51,10 +52,12 @@ function centroidOf(feature) {
   return centroid;
 }
 
+// Colección de centroides de las entidades dadas.
 function buildCentroidData(features) {
   return { type: 'FeatureCollection', features: features.map(centroidOf).filter(Boolean) };
 }
 
+// Añade las fuentes y capas de humedales que falten.
 function addPrimaryLayers() {
   const data = getDataset('humedales');
   if (!data) return;
@@ -117,6 +120,7 @@ function addPrimaryLayers() {
 
 }
 
+// Muestra u oculta las capas de humedales.
 function setLayersVisibility(visible) {
   const visibility = visible ? 'visible' : 'none';
   Object.values(CONFIG.layers).forEach((layerId) => {
@@ -126,9 +130,9 @@ function setLayersVisibility(visible) {
   });
 }
 
-// ==========================================
-// CAPA SECUNDARIA (SINADER 2024)
-// ==========================================
+// Capa secundaria (SINADER 2024)
+
+// Expresión de color por tratamiento del establecimiento.
 function getSecondaryColorExpression() {
   const expression = ['match', ['get', 'tratamiento']];
   Object.entries(SECONDARY_STYLE.colors).forEach(([treatment, color]) => {
@@ -138,6 +142,7 @@ function getSecondaryColorExpression() {
   return expression;
 }
 
+// Capa de círculos de los establecimientos.
 function buildSecondaryLayerSpecs() {
   return [
     {
@@ -155,6 +160,7 @@ function buildSecondaryLayerSpecs() {
   ];
 }
 
+// Lleva los establecimientos sobre las demás capas de datos.
 export function moveSecondaryToTop() {
   const layerId = SECONDARY_CONFIG.layers.establishments;
   if (map.getLayer(layerId)) {
@@ -162,6 +168,7 @@ export function moveSecondaryToTop() {
   }
 }
 
+// Muestra u oculta la capa de establecimientos.
 function setSecondaryVisibility(visible) {
   const layerId = SECONDARY_CONFIG.layers.establishments;
   if (map.getLayer(layerId)) {
@@ -171,6 +178,7 @@ function setSecondaryVisibility(visible) {
 
 let secondaryInteractionsBound = false;
 
+// Cambia el cursor sobre los establecimientos; se enlaza una sola vez.
 function bindSecondaryInteractions() {
   if (secondaryInteractionsBound) return;
   const layerId = SECONDARY_CONFIG.layers.establishments;
@@ -186,6 +194,7 @@ function bindSecondaryInteractions() {
   secondaryInteractionsBound = true;
 }
 
+// Añade la fuente y la capa de establecimientos que falten.
 function addSecondaryLayers() {
   const data = getDataset('establecimientos');
   if (!data) return;
@@ -209,6 +218,8 @@ function addSecondaryLayers() {
 
 let pendingEnsure = false;
 
+// Añade las capas que falten y las llena desde el snapshot. Si el estilo no está listo,
+// espera a style.load.
 export function ensureMapLayers() {
   if (!isStyleReady()) {
     if (!pendingEnsure) {
@@ -229,13 +240,14 @@ export function ensureMapLayers() {
   renderMapData();
 }
 
-// ==========================================
-// RESALTADO (HIGHLIGHT) DEL MAPA
-// ==========================================
+// Resaltado
+
+// Filtro de MapLibre para polígonos y multipolígonos.
 function polygonGeometryFilter() {
   return ['in', ['geometry-type'], ['literal', ['Polygon', 'MultiPolygon']]];
 }
 
+// Crea la fuente y las capas de resaltado que falten.
 function ensureHighlightLayers() {
   if (!isStyleReady() || !getSnapshot()) return;
   if (!map.getSource(HIGHLIGHT_CONFIG.sourceId)) {
@@ -279,12 +291,14 @@ function ensureHighlightLayers() {
   });
 }
 
+// Lleva las capas de resaltado sobre las demás.
 function bringHighlightToTop() {
   Object.values(HIGHLIGHT_CONFIG.layers).forEach((layerId) => {
     if (map.getLayer(layerId)) map.moveLayer(layerId);
   });
 }
 
+// Reemplaza las entidades resaltadas.
 function setHighlightFeatures(features) {
   if (!isStyleReady()) return;
   ensureHighlightLayers();
@@ -295,10 +309,12 @@ function setHighlightFeatures(features) {
   bringHighlightToTop();
 }
 
+// Quita el resaltado.
 export function clearHighlight() {
   setHighlightFeatures([]);
 }
 
+// Resalta las entidades filtradas de ambas capas que cumplen matcher(props).
 export function highlightMatching(matcher) {
   const snapshot = getSnapshot();
   if (!snapshot) return;
@@ -312,12 +328,12 @@ export function highlightMatching(matcher) {
   setHighlightFeatures(features);
 }
 
-// ==========================================
-// RENDER DE DATOS EN EL MAPA (setData)
-// ==========================================
+// Render de datos en el mapa
+
 // Último subconjunto enviado a cada fuente; se compara por identidad.
 const sentToMap = { humedales: null, establecimientos: null };
 
+// Vista del pipeline: envía al mapa los subconjuntos que cambiaron y aplica la visibilidad.
 function renderMapData() {
   const snapshot = getSnapshot();
   if (!snapshot) return;
@@ -343,9 +359,9 @@ function renderMapData() {
   clearHighlight();
 }
 
-// ==========================================
-// ENCUADRE (FIT) DEL MAPA
-// ==========================================
+// Encuadre
+
+// Encuadra el mapa en las entidades, con margen para los paneles.
 export function fitMapToData(features) {
   if (!Array.isArray(features) || features.length === 0) return;
 
@@ -368,6 +384,7 @@ export function fitMapToData(features) {
 
 let fitResultsTimer = null;
 
+// Encuadra de inmediato los humedales filtrados.
 export function fitToFilteredResults() {
   if (fitResultsTimer) {
     clearTimeout(fitResultsTimer);
@@ -378,6 +395,7 @@ export function fitToFilteredResults() {
   fitMapToData(snapshot.humedales.filtered);
 }
 
+// Encuadra los humedales filtrados tras 400 ms sin cambios; se usa al escribir en la búsqueda.
 export function scheduleFitToFilteredResults() {
   if (fitResultsTimer) clearTimeout(fitResultsTimer);
   fitResultsTimer = setTimeout(() => {
@@ -386,6 +404,7 @@ export function scheduleFitToFilteredResults() {
   }, 400);
 }
 
+// Encuadra las entidades filtradas de ambas capas.
 function fitToCurrentResultsNow() {
   const snapshot = getSnapshot();
   if (!snapshot) return;

@@ -1,3 +1,4 @@
+// Estilo raster satelital de Esri con capa de etiquetas.
 const SATELLITE_STYLE = {
   version: 8,
   sources: {
@@ -35,6 +36,7 @@ const SATELLITE_STYLE = {
   ]
 };
 
+// Estilos base y fuente, capas e identificadores de la capa principal (humedales).
 export const CONFIG = {
   // Estilos disponibles (Satélite fotográfico, Claro, Oscuro)
   styles: {
@@ -53,7 +55,7 @@ export const CONFIG = {
   }
 };
 
-// Datos de la capa secundaria (sin simbología)
+// Fuente y capa de la capa secundaria (SINADER), sin simbología.
 export const SECONDARY_CONFIG = {
   geojsonUrl: './data/sinader_establecimientos.geojson',
   sourceId: 'sinader-establecimientos-source',
@@ -62,7 +64,7 @@ export const SECONDARY_CONFIG = {
   }
 };
 
-// Simbología de la capa secundaria (sin lógica de datos)
+// Simbología de la capa secundaria: color por tratamiento, radio y borde.
 export const SECONDARY_STYLE = {
   colors: {
     'Eliminación': '#ef4444',
@@ -76,24 +78,27 @@ export const SECONDARY_STYLE = {
   opacity: 0.85
 };
 
+// Nombres de región de SINADER que se reemplazan por el nombre oficial.
 export const REGION_ALIASES = {
   'Aysén del Gral. Carlos Ibanez del Campo': 'Aysén del General Carlos Ibáñez del Campo',
   "Libertador Gral. Bernardo O'Higgins": "Libertador General Bernardo O'Higgins"
 };
 
+// Colores de relleno y borde por proceso de declaración del humedal.
 export const PROCESS_STYLES = {
   Municipal: { fill: '#0ea5e9', line: '#0369a1' },
   'de Oficio': { fill: '#f59e0b', line: '#b45309' }
 };
 export const DEFAULT_PROCESS_COLOR = { fill: '#94a3b8', line: '#64748b' };
 
-// --- Campos y valores de filtrado por capa (única definición) ---
+// Campos y valores de filtrado por capa (única definición).
 export const PRIMARY_PROCESS_FIELD = 'proceso_humedal_urbano';
 export const SECONDARY_TREATMENT_FIELD = 'tratamiento';
 const SECONDARY_RUBRO_FIELD = 'rubro';
 export const PRIMARY_PROCESS_VALUES = Object.keys(PROCESS_STYLES);
 export const SECONDARY_TREATMENT_VALUES = Object.keys(SECONDARY_STYLE.colors);
 
+// Campos de búsqueda y categorías filtrables de cada capa.
 export const LAYER_FILTERS = {
   humedales: {
     searchFields: ['nombre_humedal', 'cod_humedal'],
@@ -110,6 +115,7 @@ export const LAYER_FILTERS = {
   }
 };
 
+// Fuente y capas del resaltado desde los gráficos.
 export const HIGHLIGHT_CONFIG = {
   sourceId: 'dashboard-highlight-source',
   layers: {
@@ -119,6 +125,7 @@ export const HIGHLIGHT_CONFIG = {
   }
 };
 
+// Nombre de archivo, campos del Shapefile y estilos de estado de la exportación.
 export const EXPORT_CONFIG = {
   filenamePrefix: 'datos-filtrados',
   shpTypeNames: { point: 'establecimientos', polygon: 'humedales' },
@@ -151,6 +158,7 @@ export const EXPORT_CONFIG = {
   }
 };
 
+// Fuente, capas, precisión de las curvas y colores del buffer.
 export const BUFFER_CONFIG = {
   sourceId: 'buffer-source',
   layers: { fill: 'buffer-fill', line: 'buffer-line' },
@@ -169,6 +177,7 @@ export const BUFFER_CONFIG = {
   }
 };
 
+// Colores que reemplazan los de Carto Dark Matter en el modo oscuro.
 export const DARK_BASEMAP_PALETTE = {
   background: '#0e2036',
   land: '#102641',

@@ -9,9 +9,9 @@ import {
 } from '../core/config.js';
 import { escapeHtml, safeUrl, formatArea, formatTonnage } from '../core/utils.js';
 
-// ==========================================
-// POPUPS ATRIBUTIVOS
-// ==========================================
+// Popups
+
+// HTML del popup de un humedal; los valores se escapan.
 function buildPopupHtml(props) {
   const process = props.proceso_humedal_urbano || 'Sin clasificar';
   const colors = PROCESS_STYLES[process] || DEFAULT_PROCESS_COLOR;
@@ -56,6 +56,7 @@ function buildPopupHtml(props) {
   return html;
 }
 
+// HTML del popup de un establecimiento; los valores se escapan.
 function buildSecondaryPopupHtml(props) {
   const treatment = props.tratamiento || 'Sin clasificar';
   const color = SECONDARY_STYLE.colors[treatment] || SECONDARY_STYLE.fallbackColor;
@@ -89,9 +90,9 @@ function buildSecondaryPopupHtml(props) {
   return html;
 }
 
-// ==========================================
-// INTERACCIONES DEL MAPA
-// ==========================================
+// Interacciones del mapa
+
+// Abre el popup del establecimiento bajo el clic o, si no hay, el del humedal.
 map.on('click', (event) => {
   const secondaryLayerId = SECONDARY_CONFIG.layers.establishments;
   if (map.getLayer(secondaryLayerId)) {
@@ -117,6 +118,7 @@ map.on('click', (event) => {
     .addTo(map);
 });
 
+// Cursor de enlace sobre las capas de humedales.
 Object.values(CONFIG.layers).forEach((layerId) => {
   map.on('mouseenter', layerId, () => {
     map.getCanvas().style.cursor = 'pointer';

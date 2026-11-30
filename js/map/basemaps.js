@@ -7,12 +7,14 @@ import { applyChartTheme } from '../features/charts.js';
 let currentStyle = 'satellite';
 let styleRestoreToken = 0;
 
+// Cambia una propiedad de pintura si la capa existe en el estilo.
 function setBasemapPaint(layerId, property, value) {
   if (map.getLayer(layerId)) {
     map.setPaintProperty(layerId, property, value);
   }
 }
 
+// Aplica la paleta propia sobre Carto Dark Matter.
 function tintDarkBasemap() {
   if (currentStyle !== 'dark' || !map.getLayer('background')) return;
   const p = DARK_BASEMAP_PALETTE;
@@ -32,6 +34,7 @@ function tintDarkBasemap() {
   setBasemapPaint('boundary_county', 'line-color', '#2c4a70');
 }
 
+// Cambia el mapa base, el tema de la interfaz y de los gráficos, y restaura las capas de datos.
 export function setBasemap(styleName) {
   if (currentStyle === styleName) return;
   currentStyle = styleName;

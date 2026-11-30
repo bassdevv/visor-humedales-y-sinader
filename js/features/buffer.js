@@ -9,7 +9,7 @@ let bufferData = null;
 let bufferInProgress = false;
 let pendingBufferApply = false;
 
-// Turf se descarga bajo demanda y solo con los módulos que usa el buffer.
+// Descarga Turf bajo demanda, solo con los módulos que usa el buffer.
 function loadTurf() {
   if (!turfPromise) {
     turfPromise = Promise.all([
@@ -27,10 +27,12 @@ function loadTurf() {
   return turfPromise;
 }
 
+// Entidades de entrada: las mismas que se exportarían (filtradas y visibles).
 function getBufferInputFeatures() {
   return getExportableFeatures();
 }
 
+// Muestra un mensaje de estado del buffer con el estilo de su tipo.
 function setBufferStatus(kind, message) {
   const el = document.getElementById('buffer-status');
   if (!el) return;
@@ -38,6 +40,7 @@ function setBufferStatus(kind, message) {
   el.className = `min-h-[0.85rem] text-[10px] leading-tight ${BUFFER_CONFIG.statusClasses[kind] || BUFFER_CONFIG.statusClasses.idle}`;
 }
 
+// Habilita o deshabilita los botones de generar y quitar.
 function setBufferButtonsDisabled(generateDisabled, clearDisabled) {
   const generate = document.getElementById('btn-buffer-generate');
   const clear = document.getElementById('btn-buffer-clear');
@@ -45,6 +48,7 @@ function setBufferButtonsDisabled(generateDisabled, clearDisabled) {
   if (clear) clear.disabled = clearDisabled;
 }
 
+// Ajusta los botones según haya entidades de entrada o un buffer dibujado.
 function updateBufferControls() {
   if (bufferInProgress) return;
   const total = getBufferInputFeatures().length;
@@ -54,6 +58,7 @@ function updateBufferControls() {
   }
 }
 
+// Abre o cierra el panel del buffer; force fija el estado.
 export function toggleBufferBody(force) {
   const body = document.getElementById('buffer-body');
   const button = document.getElementById('buffer-toggle');
@@ -68,6 +73,7 @@ export function toggleBufferBody(force) {
   }
 }
 
+// Expresión de color según la capa de origen.
 function getBufferColorExpression() {
   return [
     'match',
@@ -80,6 +86,7 @@ function getBufferColorExpression() {
   ];
 }
 
+// Capas de relleno y borde del buffer.
 function buildBufferLayerSpecs() {
   return [
     {
@@ -104,12 +111,14 @@ function buildBufferLayerSpecs() {
   ];
 }
 
+// Capa bajo la que se dibuja el buffer, para no tapar centroides ni establecimientos.
 function getBufferBeforeId() {
   if (map.getLayer(CONFIG.layers.centroids)) return CONFIG.layers.centroids;
   if (map.getLayer(SECONDARY_CONFIG.layers.establishments)) return SECONDARY_CONFIG.layers.establishments;
   return undefined;
 }
 
+// Dibuja el buffer actual; si el estilo no está listo, espera a style.load.
 export function applyBufferToMap() {
   if (!bufferData) return;
 
@@ -140,6 +149,7 @@ export function applyBufferToMap() {
   moveSecondaryToTop();
 }
 
+// Quita el buffer del mapa y limpia su estado.
 export function clearBuffer() {
   bufferData = null;
   [BUFFER_CONFIG.layers.fill, BUFFER_CONFIG.layers.line].forEach((layerId) => {
@@ -152,6 +162,7 @@ export function clearBuffer() {
   updateBufferControls();
 }
 
+// Calcula un círculo por punto y un buffer por polígono.
 function buildBufferGeometry(turf, features, distance, unit, steps) {
   const circleSteps = steps * 4;
   const computed = [];
@@ -167,6 +178,7 @@ function buildBufferGeometry(turf, features, distance, unit, steps) {
   return { type: 'FeatureCollection', features: computed };
 }
 
+// Genera el buffer con la distancia, la unidad y la opción de unir del panel, y lo dibuja.
 export async function generateBuffer() {
   if (bufferInProgress) return;
 

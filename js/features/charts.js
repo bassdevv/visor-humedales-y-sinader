@@ -17,8 +17,10 @@ let chartsReady = false;
 let chartError = false;
 let hoverTimer = null;
 
+// Plugin de Chart.js que dibuja las medianas del gráfico de comunas.
 const medianLinesPlugin = {
   id: 'medianLines',
+  // Traza líneas punteadas en las medianas de X e Y.
   afterDatasetsDraw(chart) {
     const medians = chart.$medians;
     if (!medians) return;
@@ -45,16 +47,19 @@ const medianLinesPlugin = {
   }
 };
 
+// Número en formato es-CL, o '—' si no es válido.
 function formatChartNumber(value, digits = 0) {
   const num = Number(value);
   if (!Number.isFinite(num)) return '—';
   return num.toLocaleString('es-CL', { maximumFractionDigits: digits });
 }
 
+// Color del tratamiento según la simbología del mapa.
 function treatmentColor(treatment) {
   return SECONDARY_STYLE.colors[treatment] || SECONDARY_STYLE.fallbackColor;
 }
 
+// Indica si la entidad tiene el tratamiento; 'Sin clasificar' agrupa los valores desconocidos.
 function matchesTreatment(props, treatment) {
   if (!treatment) return true;
   const value = props.tratamiento;
@@ -63,7 +68,7 @@ function matchesTreatment(props, treatment) {
   return value === treatment;
 }
 
-// Chart.js se descarga como chunk aparte la primera vez que se necesita.
+// Descarga Chart.js como chunk aparte la primera vez que se necesita.
 function loadChartJs() {
   if (!chartJsPromise) {
     chartJsPromise = import('chart.js/auto')
@@ -75,6 +80,7 @@ function loadChartJs() {
   return chartJsPromise;
 }
 
+// Muestra un mensaje de estado bajo el título del dashboard.
 function setDashboardStatus(message, kind) {
   const el = document.getElementById('dashboard-status');
   if (!el) return;
@@ -86,6 +92,7 @@ function setDashboardStatus(message, kind) {
   el.className = `mt-1 min-h-[0.85rem] text-[10px] leading-tight ${classes[kind] || classes.idle}`;
 }
 
+// Colores de texto, grilla y tooltip según el tema claro u oscuro.
 function chartPalette() {
   const dark = typeof document !== 'undefined' && document.documentElement.classList.contains('dark');
   return dark
@@ -109,7 +116,7 @@ function chartPalette() {
       };
 }
 
-// Reaplica colores de texto/ejes/leyenda/tooltip según el tema (claro/oscuro).
+// Aplica a los gráficos existentes los colores del tema vigente.
 export function applyChartTheme() {
   if (!chartsReady) return;
   const p = chartPalette();
@@ -137,6 +144,7 @@ export function applyChartTheme() {
   });
 }
 
+// Crea las tres instancias de Chart.js; se reutilizan en cada actualización.
 function createCharts(Chart) {
   const palette = chartPalette();
   const legendConfig = {
@@ -288,6 +296,7 @@ function createCharts(Chart) {
   }
 }
 
+// Carga Chart.js y crea los gráficos una sola vez. Devuelve false si falló.
 async function ensureCharts() {
   if (chartsReady) return true;
   if (chartError) return false;
@@ -305,13 +314,14 @@ async function ensureCharts() {
   }
 }
 
-// Reajusta los gráficos al ancho real del contenedor (p. ej. al abrir el drawer).
+// Ajusta los gráficos al ancho actual de su contenedor, por ejemplo al abrir el panel.
 export function resizeCharts() {
   Object.values(charts).forEach((chart) => {
     if (chart && typeof chart.resize === 'function') chart.resize();
   });
 }
 
+// Actualiza los datos de los gráficos desde el snapshot, sin animación.
 function updateCharts() {
   const snapshot = getSnapshot();
   if (!chartsReady || !snapshot || !snapshot.charts) return;
@@ -364,6 +374,7 @@ function updateCharts() {
   updateChartSummaries();
 }
 
+// Actualiza la etiqueta accesible y el texto alternativo de un gráfico.
 function setChartSummary(canvasId, text) {
   const canvas = document.getElementById(canvasId);
   if (canvas) canvas.setAttribute('aria-label', text);
@@ -371,6 +382,7 @@ function setChartSummary(canvasId, text) {
   if (summary) summary.textContent = text;
 }
 
+// Redacta el resumen accesible de cada gráfico.
 function updateChartSummaries() {
   const snapshot = getSnapshot();
   if (!snapshot || !snapshot.charts) return;
@@ -385,12 +397,14 @@ function updateChartSummaries() {
   setChartSummary('chart-rubro', `Tonelaje por rubro y tratamiento: ${rubroCount} categorías mostradas.`);
 }
 
+// Vista del pipeline: actualiza el resumen de filtros y los gráficos.
 async function renderDashboard() {
   syncDashboardSummary();
   const ready = await ensureCharts();
   if (ready) updateCharts();
 }
 
+// Aplica o limpia el filtro del elemento clicado: región, región y comuna, o rubro.
 function handleChartClick(key, elements, chart) {
   if (!elements || !elements.length) return;
   const element = elements[0];
@@ -432,6 +446,7 @@ function handleChartClick(key, elements, chart) {
   }
 }
 
+// Resalta en el mapa las entidades del elemento bajo el cursor, con un breve retardo.
 function handleChartHover(key, elements, chart) {
   if (hoverTimer) {
     clearTimeout(hoverTimer);

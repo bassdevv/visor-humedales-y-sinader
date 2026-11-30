@@ -2,6 +2,7 @@ import { SECONDARY_TREATMENT_VALUES } from '../core/config.js';
 
 // Agregaciones de los gráficos: funciones puras sobre el snapshot derivado.
 
+// Toneladas por región y tratamiento, de mayor a menor total.
 export function aggregateRegionTreatment(features) {
   const grouped = new Map();
   features.forEach((feature) => {
@@ -17,7 +18,10 @@ export function aggregateRegionTreatment(features) {
   return [...grouped.values()].sort((a, b) => b.total - a.total);
 }
 
+// Superficie de humedales y toneladas por región y comuna. Incluye solo comunas con
+// ambos valores y calcula las medianas de cada eje.
 export function aggregateComunaPressure(snapshot) {
+  // Clave compuesta: el mismo nombre de comuna puede existir en regiones distintas.
   const keyOf = (props) => `${props.region || ''}\u0000${props.comuna || ''}`;
   const haMap = new Map();
   const tonMap = new Map();
@@ -52,6 +56,7 @@ export function aggregateComunaPressure(snapshot) {
     }
   });
 
+  // Mediana de una lista; NaN si está vacía.
   const median = (values) => {
     if (!values.length) return NaN;
     const sorted = [...values].sort((a, b) => a - b);
@@ -65,6 +70,8 @@ export function aggregateComunaPressure(snapshot) {
   };
 }
 
+// Toneladas y porcentaje por rubro y tratamiento: los 10 rubros con más toneladas y el
+// resto agrupado en "Otros".
 export function aggregateRubroTreatment(features) {
   const grouped = new Map();
   features.forEach((feature) => {
@@ -108,6 +115,7 @@ export function aggregateRubroTreatment(features) {
   };
 }
 
+// Datos de los tres gráficos a partir del snapshot.
 export function buildChartData(snapshot) {
   return {
     regionTreatment: aggregateRegionTreatment(snapshot.establecimientos.filtered),

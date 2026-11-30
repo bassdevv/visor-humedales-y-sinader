@@ -1,9 +1,9 @@
 import maplibregl from 'maplibre-gl';
 import { CONFIG } from '../core/config.js';
 
-// ==========================================
-// INICIALIZACIÓN DEL MAPA
-// ==========================================
+// Inicialización del mapa
+
+// Instancia única del mapa, centrada en Chile.
 export const map = new maplibregl.Map({
   container: 'map',
   style: CONFIG.styles.satellite,
@@ -20,16 +20,18 @@ map.on('style.load', () => {
   styleReady = true;
 });
 
+// Indica si el estilo actual admite añadir fuentes y capas.
 export function isStyleReady() {
   return styleReady;
 }
 
+// Ejecuta fn de inmediato si el estilo está listo, o en el próximo style.load.
 export function whenStyleReady(fn) {
   if (styleReady) fn();
   else map.once('style.load', fn);
 }
 
-// diff: false fuerza una recarga completa, que siempre emite style.load.
+// Cambia el estilo base. diff: false fuerza una recarga completa, que siempre emite style.load.
 export function setMapStyle(style) {
   styleReady = false;
   map.setStyle(style, { diff: false });

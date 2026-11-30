@@ -32,6 +32,7 @@ const regionChangeHooks = [];
 let fitHandler = null;
 let chartDataBuilder = () => ({});
 
+// Regenera las copias congeladas que entregan getFilters() y getView().
 function freezeFilters() {
   const copy = { ...viewerState.filters };
   ['proceso', 'tratamiento', 'rubro'].forEach((key) => {
@@ -43,49 +44,60 @@ function freezeFilters() {
 
 freezeFilters();
 
+// Filtros vigentes, congelados.
 export function getFilters() {
   return frozenFilters;
 }
 
+// Visibilidad de cada capa, congelada.
 export function getView() {
   return frozenView;
 }
 
+// Último snapshot derivado, o null antes del primer render.
 export function getSnapshot() {
   return snapshot;
 }
 
+// GeoJSON cargado de la capa ('humedales' o 'establecimientos'), o null.
 export function getDataset(capa) {
   return datasets[capa] || null;
 }
 
+// Registra el GeoJSON de una capa e invalida su derivación.
 export function setDataset(capa, data) {
   if (!(capa in datasets)) throw new Error(`Capa desconocida: ${capa}`);
   datasets[capa] = data;
   layerCache[capa] = null;
 }
 
+// Entidades de la capa, o arreglo vacío si no está cargada.
 function datasetFeatures(capa) {
   const data = datasets[capa];
   return data && Array.isArray(data.features) ? data.features : [];
 }
 
+// Registra una vista que se ejecuta en cada render con el origen del cambio.
 export function registerRenderHook(fn) {
   renderHooks.push(fn);
 }
 
+// Registra una función que se ejecuta al cambiar el filtro de región.
 export function registerRegionChangeHook(fn) {
   regionChangeHooks.push(fn);
 }
 
+// Define la función de encuadre que usa requestFitToCurrentResults().
 export function registerFitHandler(fn) {
   fitHandler = fn;
 }
 
+// Define la función que calcula los datos de los gráficos dentro del snapshot.
 export function registerChartDataBuilder(fn) {
   chartDataBuilder = fn;
 }
 
+// null acepta todo, [] no acepta nada y un arreglo acepta solo sus valores.
 function isCategorySelected(selection, value) {
   if (!selection) return true;
   if (Array.isArray(selection) && selection.length === 0) return false;
@@ -93,6 +105,7 @@ function isCategorySelected(selection, value) {
 }
 
 // Único predicado de filtrado: lo comparten mapa, gráficos, contadores y exportación.
+// omitKey ignora esa categoría; filters permite evaluar filtros distintos de los vigentes.
 export function matchesViewerFilters(capa, props, omitKey, filters = viewerState.filters) {
   const config = LAYER_FILTERS[capa];
   if (!config) return true;
@@ -114,18 +127,22 @@ export function matchesViewerFilters(capa, props, omitKey, filters = viewerState
   });
 }
 
+// Entidades de la capa que pasan los filtros vigentes, sin la categoría omitKey si se indica.
 function filterLayer(capa, omitKey) {
   return datasetFeatures(capa).filter((feature) => matchesViewerFilters(capa, feature.properties || {}, omitKey));
 }
 
+// Entidades de ambas capas.
 function getSharedFeatures() {
   return [...datasetFeatures('humedales'), ...datasetFeatures('establecimientos')];
 }
 
+// Regiones presentes en las capas cargadas, en orden alfabético.
 export function knownRegions() {
   return getUniqueSorted(getSharedFeatures().map((feature) => feature.properties && feature.properties.region));
 }
 
+// Comunas presentes en las capas cargadas; con región, solo las de esa región.
 export function knownComunas(region) {
   return getUniqueSorted(
     getSharedFeatures()
@@ -134,14 +151,14 @@ export function knownComunas(region) {
   );
 }
 
-// Filtros que afectan a una capa: los comunes más sus categorías propias.
+// Firma de los filtros que afectan a una capa: los comunes más sus categorías.
 function layerSignature(capa) {
   const keys = ['search', 'region', 'comuna', ...LAYER_FILTERS[capa].categories.map((category) => category.key)];
   return JSON.stringify(keys.map((key) => viewerState.filters[key]));
 }
 
-// Reutiliza la derivación previa si no cambió ningún filtro de la capa, de modo
-// que las vistas puedan comparar por identidad y omitir trabajo.
+// Deriva all, shared y filtered de una capa. Si sus filtros no cambiaron reutiliza el
+// resultado anterior, de modo que las vistas puedan comparar por identidad.
 function deriveLayer(capa, sharedOmitKey) {
   const signature = layerSignature(capa);
   const cached = layerCache[capa];
@@ -155,6 +172,7 @@ function deriveLayer(capa, sharedOmitKey) {
   return result;
 }
 
+// Construye el snapshot congelado de ambas capas y los datos de los gráficos.
 function deriveViewerData() {
   const derived = {
     humedales: deriveLayer('humedales', 'proceso'),
@@ -177,11 +195,12 @@ let pendingOrigin = null;
 let pendingFit = false;
 let lastRenderSignature = null;
 
+// Firma de filtros y vista; permite omitir renders sin cambios.
 function viewerSignature() {
   return JSON.stringify({ filters: viewerState.filters, view: viewerState.view });
 }
 
-// Ejecuta el render pendiente del frame.
+// Ejecuta el render pendiente si el estado cambió y luego el encuadre solicitado.
 function flushViewerRender() {
   renderQueued = false;
   const origin = pendingOrigin;
@@ -196,6 +215,7 @@ function flushViewerRender() {
   }
 }
 
+// Agenda un único render para el próximo frame y conserva el último origen.
 function scheduleViewerRender(origin) {
   if (origin !== undefined) pendingOrigin = origin;
   if (renderQueued) return;
@@ -207,6 +227,7 @@ function scheduleViewerRender(origin) {
   }
 }
 
+// Deduplica y valida una selección. Si incluye todos los valores devuelve null (sin filtro).
 function normalizeCategorySelection(selection, values) {
   if (selection === null || selection === undefined) return null;
   if (!Array.isArray(selection)) return null;
@@ -219,6 +240,7 @@ function normalizeCategorySelection(selection, values) {
   return deduped;
 }
 
+// Normaliza tipos y búsqueda, y descarta región o comuna que no existan en los datos.
 function normalizeViewerFilters(next) {
   const out = { ...next };
   out.search = typeof out.search === 'string' ? out.search.trim().toLocaleLowerCase('es-CL') : '';
@@ -235,7 +257,7 @@ function normalizeViewerFilters(next) {
   return out;
 }
 
-// Único punto de mutación del estado central.
+// Único punto de mutación del estado. patch: { filters, view }; origin: control que originó el cambio.
 export function updateViewerState(patch, origin) {
   const regionChanged = Boolean(patch && patch.filters && patch.filters.region !== undefined);
 
@@ -252,12 +274,13 @@ export function updateViewerState(patch, origin) {
   scheduleViewerRender(origin);
 }
 
-// Diferido: encuadra después del render pendiente para usar el snapshot vigente.
+// Pide encuadrar los resultados después del render pendiente, con el snapshot vigente.
 export function requestFitToCurrentResults() {
   pendingFit = true;
   scheduleViewerRender();
 }
 
+// Escribe en el dashboard el resumen de filtros activos y capas ocultas.
 export function syncDashboardSummary() {
   const el = document.getElementById('dashboard-summary');
   if (!el) return;

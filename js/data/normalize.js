@@ -2,6 +2,7 @@ import { REGION_ALIASES } from '../core/config.js';
 
 // Normalización y validación de los datasets: funciones puras, sin DOM.
 
+// Cuenta identificadores repetidos en un campo y avisa en consola si hay alguno.
 export function warnDuplicateIds(data, field, label) {
   const seen = new Set();
   let duplicates = 0;
@@ -17,6 +18,8 @@ export function warnDuplicateIds(data, field, label) {
   return duplicates;
 }
 
+// Descarta entidades sin un punto válido y normaliza las propiedades: textos recortados,
+// región oficial, toneladas e id_vu numéricos. Modifica los datos recibidos.
 export function normalizeSecondaryData(data) {
   data.features = data.features.filter((feature) => {
     if (!feature || !feature.geometry || feature.geometry.type !== 'Point') return false;

@@ -7,6 +7,7 @@ import { ensureMapLayers, fitMapToData } from '../map/layers.js';
 
 // Descarga y validación
 
+// Descarga un GeoJSON y verifica que sea un FeatureCollection.
 async function fetchFeatureCollection(url, label) {
   const response = await fetch(url);
   if (!response.ok) {
@@ -21,6 +22,7 @@ async function fetchFeatureCollection(url, label) {
 
 // Indicadores de estado
 
+// Muestra en la tarjeta de estado el resultado de la carga de una capa.
 function setLayerStatus(elementId, ok, message) {
   const el = document.getElementById(elementId);
   if (!el) return;
@@ -31,6 +33,8 @@ function setLayerStatus(elementId, ok, message) {
 
 // Carga inicial
 
+// Descarga ambas capas en paralelo. Con las que carguen, puebla los controles, añade
+// las capas al mapa y renderiza una sola vez.
 export async function loadDatasets() {
   if (window.location.protocol === 'file:') {
     setLayerStatus('layer-status', false, 'Abre el visor con un servidor: npm run dev o npm run preview');

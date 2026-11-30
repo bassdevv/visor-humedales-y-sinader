@@ -7,10 +7,10 @@ import { toggleLegendValue, resetFilters } from '../features/filters.js';
 import { runExport } from '../features/export.js';
 import { toggleBufferBody, generateBuffer, clearBuffer } from '../features/buffer.js';
 
+// Enlaza los controles de la interfaz con el estado, el mapa y las funcionalidades.
 export function initUi() {
-  // ==========================================
-  // EVENTOS DE INTERFAZ
-  // ==========================================
+  // Eventos de interfaz
+
   document.getElementById('btn-satellite').addEventListener('click', () => setBasemap('satellite'));
   document.getElementById('btn-light').addEventListener('click', () => setBasemap('light'));
   document.getElementById('btn-dark').addEventListener('click', () => setBasemap('dark'));
@@ -67,21 +67,22 @@ export function initUi() {
   const bufferClearBtn = document.getElementById('btn-buffer-clear');
   if (bufferClearBtn) bufferClearBtn.addEventListener('click', clearBuffer);
 
-  // ==========================================
-  // PANEL DE FILTROS MÓVIL (DRAWER)
-  // ==========================================
+  // Panel de filtros en móvil
+
   const panelColumn = document.getElementById('panel-column');
   const panelToggle = document.getElementById('panel-toggle');
   const panelClose = document.getElementById('panel-close');
   const panelBackdrop = document.getElementById('panel-backdrop');
   const mobilePanelQuery = window.matchMedia('(max-width: 1024px)');
 
+  // En móvil, saca el panel cerrado del foco y refleja su estado en aria-expanded.
   function syncPanelAccessibility() {
     const isOpen = document.body.classList.contains('panel-open');
     if (panelColumn) panelColumn.inert = mobilePanelQuery.matches && !isOpen;
     if (panelToggle) panelToggle.setAttribute('aria-expanded', String(isOpen));
   }
 
+  // Abre o cierra el panel de filtros en móvil y mueve el foco.
   function setPanelOpen(open) {
     const isOpen = Boolean(open);
     document.body.classList.toggle('panel-open', isOpen);
@@ -108,9 +109,8 @@ export function initUi() {
   });
   syncPanelAccessibility();
 
-  // ==========================================
-  // TOGGLES DE VISIBILIDAD DE CAPA
-  // ==========================================
+  // Visibilidad de capas
+
   const primaryToggle = document.getElementById('toggle-primary');
   if (primaryToggle) {
     primaryToggle.addEventListener('change', () => {

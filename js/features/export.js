@@ -5,6 +5,7 @@ import { withCapa, downloadBlob } from '../core/utils.js';
 let shpWritePromise = null;
 let exportInProgress = false;
 
+// Entidades filtradas de las capas visibles, con su capa en las propiedades.
 export function getExportableFeatures() {
   const snapshot = getSnapshot();
   const view = getView();
@@ -19,11 +20,13 @@ export function getExportableFeatures() {
   return features;
 }
 
+// Nombre del archivo con prefijo y fecha.
 function exportFilename(extension) {
   const date = new Date().toISOString().slice(0, 10);
   return `${EXPORT_CONFIG.filenamePrefix}_${date}.${extension}`;
 }
 
+// Metadatos del GeoJSON exportado: fecha, fuente, conteos y filtros aplicados.
 function buildExportMetadata(features) {
   const filters = getFilters();
   const view = getView();
@@ -47,7 +50,7 @@ function buildExportMetadata(features) {
   };
 }
 
-// shp-write se descarga bajo demanda la primera vez que se exporta a Shapefile.
+// Descarga shp-write la primera vez que se exporta a Shapefile.
 function loadShpWrite() {
   if (!shpWritePromise) {
     shpWritePromise = import('@mapbox/shp-write')
@@ -60,6 +63,7 @@ function loadShpWrite() {
   return shpWritePromise;
 }
 
+// Propiedades con los nombres y tipos de campo del Shapefile de su capa.
 function toShapefileProperties(properties, capa) {
   const fieldMap = EXPORT_CONFIG.shpFields[capa] || [];
   const out = {};
@@ -76,6 +80,7 @@ function toShapefileProperties(properties, capa) {
   return out;
 }
 
+// Colección con las propiedades adaptadas al Shapefile.
 function buildShapefileGeojson(features) {
   return {
     type: 'FeatureCollection',
@@ -87,6 +92,7 @@ function buildShapefileGeojson(features) {
   };
 }
 
+// Muestra un mensaje de estado de la exportación.
 function setExportStatus(kind, message) {
   const el = document.getElementById('export-status');
   if (!el) return;
@@ -94,6 +100,7 @@ function setExportStatus(kind, message) {
   el.className = `mt-1 min-h-[0.85rem] text-[10px] leading-tight ${EXPORT_CONFIG.statusClasses[kind] || EXPORT_CONFIG.statusClasses.idle}`;
 }
 
+// Habilita o deshabilita los botones de exportación.
 function setExportButtonsDisabled(disabled) {
   ['btn-export-geojson', 'btn-export-shp'].forEach((id) => {
     const btn = document.getElementById(id);
@@ -101,6 +108,7 @@ function setExportButtonsDisabled(disabled) {
   });
 }
 
+// Cambia la etiqueta del botón mientras se genera el archivo.
 function setExportLabel(id, busy) {
   const label = document.querySelector(`#${id} [data-export-label]`);
   if (!label) return;
@@ -108,6 +116,7 @@ function setExportLabel(id, busy) {
   label.textContent = busy ? 'Generando…' : label.dataset.idle;
 }
 
+// Habilita la exportación solo si hay entidades.
 function updateExportControls() {
   if (exportInProgress) return;
   const total = getExportableFeatures().length;
@@ -115,6 +124,7 @@ function updateExportControls() {
   setExportStatus('idle', total === 0 ? 'Sin resultados para exportar' : '');
 }
 
+// Genera y descarga las entidades exportables. kind: 'geojson' o 'shp'.
 export async function runExport(kind) {
   if (exportInProgress) return;
   const features = getExportableFeatures();

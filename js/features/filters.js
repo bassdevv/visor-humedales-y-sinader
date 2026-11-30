@@ -19,9 +19,9 @@ import {
   registerRegionChangeHook
 } from '../core/state.js';
 
-// ==========================================
-// CONTADORES Y LEYENDAS
-// ==========================================
+// Contadores y leyendas
+
+// Actualiza el contador del encabezado y el total de cada capa.
 function updateFilterCount() {
   const countEl = document.getElementById('filter-count');
   const primaryLegendEl = document.getElementById('legend-primary');
@@ -48,6 +48,7 @@ function updateFilterCount() {
   countEl.textContent = `${primaryLabel} · ${secondaryLabel}`;
 }
 
+// Actualiza los contadores de los chips con las entidades que pasan los demás filtros.
 function updateLegendCounts() {
   const snapshot = getSnapshot();
   if (!snapshot) return;
@@ -61,9 +62,9 @@ function updateLegendCounts() {
   setText('legend-sec-recepcion', treatmentCounts['Recepción y Almacenamiento'] || 0);
 }
 
-// ==========================================
-// CONTROLES DE FILTRO
-// ==========================================
+// Controles de filtro
+
+// Reemplaza las opciones de un select, con una primera opción para 'todos'.
 function fillSelect(select, values, allLabel) {
   if (!select) return;
   select.innerHTML = '';
@@ -81,6 +82,7 @@ function fillSelect(select, values, allLabel) {
   });
 }
 
+// Llena los selects de región y rubro con los datos cargados.
 export function populateFilterControls() {
   const regionSelect = document.getElementById('filter-region');
   const rubroSelect = document.getElementById('filter-rubro');
@@ -104,6 +106,7 @@ export function populateFilterControls() {
   syncControls();
 }
 
+// Llena el select de comuna según la región elegida.
 function refreshComunaOptions() {
   const comunaSelect = document.getElementById('filter-comuna');
   const filters = getFilters();
@@ -116,7 +119,7 @@ function refreshComunaOptions() {
   if (comunaSelect) comunaSelect.value = filters.comuna || '';
 }
 
-// Sincroniza el DOM desde el estado. Nunca se lee el DOM para derivar datos.
+// Refleja el estado en los controles. Nunca se lee el DOM para derivar datos.
 function syncControls() {
   const searchInput = document.getElementById('filter-search');
   const regionSelect = document.getElementById('filter-region');
@@ -141,6 +144,7 @@ function syncControls() {
   syncDashboardSummary();
 }
 
+// Refleja la selección de una categoría en el aria-pressed de sus chips.
 function syncLegendPressed(attribute, selection) {
   document.querySelectorAll(`[data-${attribute}]`).forEach((button) => {
     const value = button.dataset[attribute];
@@ -149,6 +153,7 @@ function syncLegendPressed(attribute, selection) {
   });
 }
 
+// Activa o desactiva un valor de categoría desde su chip.
 export function toggleLegendValue(key, value) {
   const values = key === 'proceso' ? PRIMARY_PROCESS_VALUES : SECONDARY_TREATMENT_VALUES;
   const current = getFilters()[key];
@@ -163,6 +168,7 @@ export function toggleLegendValue(key, value) {
   updateViewerState({ filters: { [key]: next } }, 'legend');
 }
 
+// Restablece filtros y visibilidad, y encuadra los resultados.
 export function resetFilters() {
   updateViewerState({
     filters: {

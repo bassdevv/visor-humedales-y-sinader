@@ -12,11 +12,13 @@ const FIT_ICON = `
 
 // Control de navegación de MapLibre con un botón extra para centrar en los resultados.
 class NavigationWithFitControl extends maplibregl.NavigationControl {
+  // onFit se ejecuta al pulsar el botón de centrar.
   constructor(options, onFit) {
     super(options);
     this.onFit = onFit;
   }
 
+  // Crea el grupo de navegación nativo y le agrega el botón de centrar.
   onAdd(mapInstance) {
     const container = super.onAdd(mapInstance);
     const button = document.createElement('button');
@@ -32,6 +34,7 @@ class NavigationWithFitControl extends maplibregl.NavigationControl {
   }
 }
 
+// Agrega los controles del mapa en la esquina inferior derecha.
 export function addMapControls({ onFit }) {
   map.addControl(new NavigationWithFitControl({ visualizePitch: true }, onFit), 'bottom-right');
 }
