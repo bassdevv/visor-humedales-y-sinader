@@ -1,6 +1,7 @@
-import { CONFIG, SECONDARY_CONFIG, REGION_ALIASES } from '../core/config.js';
+import { CONFIG, SECONDARY_CONFIG } from '../core/config.js';
 import { setDataset, renderViewer } from '../core/state.js';
 import { escapeHtml, normalizeProperties } from '../core/utils.js';
+import { normalizeSecondaryData, warnDuplicateIds } from './normalize.js';
 import { populateFilterControls } from '../features/filters.js';
 import { ensureMapLayers, fitMapToData } from '../map/layers.js';
 
@@ -15,57 +16,6 @@ async function fetchFeatureCollection(url, label) {
   if (!data || data.type !== 'FeatureCollection' || !Array.isArray(data.features)) {
     throw new Error(`El archivo de ${label} no es un FeatureCollection válido`);
   }
-  return data;
-}
-
-function warnDuplicateIds(data, field, label) {
-  const seen = new Set();
-  let duplicates = 0;
-  data.features.forEach((feature) => {
-    const id = feature.properties ? feature.properties[field] : undefined;
-    if (id === undefined || id === null || id === '') return;
-    if (seen.has(id)) duplicates += 1;
-    else seen.add(id);
-  });
-  if (duplicates > 0) {
-    console.warn(`${label}: ${duplicates} identificadores repetidos en "${field}"; el resaltado por id puede ser inexacto.`);
-  }
-  return duplicates;
-}
-
-// Normalización de SINADER
-
-function normalizeSecondaryData(data) {
-  data.features = data.features.filter((feature) => {
-    if (!feature || !feature.geometry || feature.geometry.type !== 'Point') return false;
-    const coordinates = feature.geometry.coordinates;
-    return Array.isArray(coordinates)
-      && Number.isFinite(Number(coordinates[0]))
-      && Number.isFinite(Number(coordinates[1]));
-  });
-
-  data.features.forEach((feature) => {
-    const props = feature.properties || {};
-
-    Object.keys(props).forEach((key) => {
-      if (typeof props[key] === 'string') {
-        props[key] = props[key].trim();
-      }
-    });
-
-    if (props.region && REGION_ALIASES[props.region]) {
-      props.region = REGION_ALIASES[props.region];
-    }
-
-    const tonnage = Number(props.toneladas);
-    props.toneladas = Number.isFinite(tonnage) ? tonnage : 0;
-
-    const establishmentId = Number(props.id_vu);
-    if (Number.isFinite(establishmentId)) {
-      props.id_vu = establishmentId;
-    }
-  });
-
   return data;
 }
 
