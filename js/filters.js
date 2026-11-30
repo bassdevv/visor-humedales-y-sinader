@@ -103,7 +103,7 @@ export function populateFilterControls() {
   syncControls();
 }
 
-export function refreshComunaOptions() {
+function refreshComunaOptions() {
   const comunaSelect = document.getElementById('filter-comuna');
   const comunas = knownComunas(filters.region);
   fillSelect(
@@ -115,7 +115,7 @@ export function refreshComunaOptions() {
 }
 
 // Sincroniza el DOM desde el estado. Nunca se lee el DOM para derivar datos.
-export function syncControls() {
+function syncControls() {
   const searchInput = document.getElementById('filter-search');
   const regionSelect = document.getElementById('filter-region');
   const comunaSelect = document.getElementById('filter-comuna');

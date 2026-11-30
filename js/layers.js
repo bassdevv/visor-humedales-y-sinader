@@ -127,7 +127,7 @@ export function applyDataToMap() {
   renderViewer('load');
 }
 
-export function setLayersVisibility(visible) {
+function setLayersVisibility(visible) {
   const visibility = visible ? 'visible' : 'none';
   Object.values(CONFIG.layers).forEach((layerId) => {
     if (map.getLayer(layerId)) {
@@ -172,7 +172,7 @@ export function moveSecondaryToTop() {
   }
 }
 
-export function setSecondaryVisibility(visible) {
+function setSecondaryVisibility(visible) {
   const layerId = SECONDARY_CONFIG.layers.establishments;
   if (map.getLayer(layerId)) {
     map.setLayoutProperty(layerId, 'visibility', visible ? 'visible' : 'none');
@@ -288,7 +288,7 @@ function bringHighlightToTop() {
   });
 }
 
-export function setHighlightFeatures(features) {
+function setHighlightFeatures(features) {
   if (!map.isStyleLoaded()) return;
   ensureHighlightLayers();
   const source = map.getSource(HIGHLIGHT_CONFIG.sourceId);
@@ -317,7 +317,7 @@ export function highlightMatching(matcher) {
 // ==========================================
 // RENDER DE DATOS EN EL MAPA (setData)
 // ==========================================
-export function renderMapData() {
+function renderMapData() {
   if (!map.isStyleLoaded() || !store.derivedSnapshot) return;
 
   const primary = map.getSource(CONFIG.sourceId);
@@ -383,7 +383,7 @@ export function scheduleFitToFilteredResults() {
   }, 400);
 }
 
-export function fitToCurrentResultsNow() {
+function fitToCurrentResultsNow() {
   const features = [...store.filteredFeatures, ...store.filteredSecondaryFeatures];
   if (!features.length) return;
   fitMapToData(features);

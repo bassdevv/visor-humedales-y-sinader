@@ -498,7 +498,7 @@ function updateChartSummaries() {
   setChartSummary('chart-rubro', `Tonelaje por rubro y tratamiento: ${rubroCount} categorías mostradas.`);
 }
 
-async function renderDashboard(origin) {
+async function renderDashboard() {
   syncDashboardSummary();
   const ready = await ensureCharts();
   if (ready) updateCharts();

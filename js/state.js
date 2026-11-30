@@ -76,13 +76,13 @@ export function matchesViewerFilters(capa, props, omitKey) {
   });
 }
 
-export function filterLayer(capa, omitKey) {
+function filterLayer(capa, omitKey) {
   const source = capa === 'humedales' ? store.geojsonData : store.secondaryData;
   if (!source || !Array.isArray(source.features)) return [];
   return source.features.filter((feature) => matchesViewerFilters(capa, feature.properties || {}, omitKey));
 }
 
-export function getSharedFeatures() {
+function getSharedFeatures() {
   const features = [];
   if (store.geojsonData && Array.isArray(store.geojsonData.features)) {
     features.push(...store.geojsonData.features);
@@ -110,8 +110,6 @@ function deriveViewerData() {
   const establecimientosAll = store.secondaryData && Array.isArray(store.secondaryData.features) ? store.secondaryData.features : [];
 
   const snapshot = {
-    version: ++derivedVersion,
-    origin: null,
     humedales: {
       all: humedalesAll,
       shared: filterLayer('humedales', 'proceso'),
@@ -131,13 +129,11 @@ function deriveViewerData() {
 // Pipeline único de renderizado: deriva una vez y alimenta todas las vistas.
 export function renderViewer(origin) {
   store.derivedSnapshot = deriveViewerData();
-  store.derivedSnapshot.origin = origin || null;
   store.filteredFeatures = store.derivedSnapshot.humedales.filtered;
   store.filteredSecondaryFeatures = store.derivedSnapshot.establecimientos.filtered;
   lastRenderSignature = viewerSignature();
 
   renderHooks.forEach((fn) => fn(origin));
-  dispatchFilteredData();
 }
 
 // Coalescencia por frame: varias mutaciones del mismo frame producen un solo render.
@@ -145,14 +141,13 @@ let renderQueued = false;
 let pendingOrigin = null;
 let pendingFit = false;
 let lastRenderSignature = null;
-let derivedVersion = 0;
 
 function viewerSignature() {
   return JSON.stringify({ filters: viewerState.filters, view: viewerState.view });
 }
 
-// Fuerza el render pendiente de forma sincrónica (uso interno y pruebas).
-export function flushViewerRender() {
+// Ejecuta el render pendiente del frame.
+function flushViewerRender() {
   renderQueued = false;
   const origin = pendingOrigin;
   pendingOrigin = null;
@@ -166,7 +161,7 @@ export function flushViewerRender() {
   }
 }
 
-export function scheduleViewerRender(origin) {
+function scheduleViewerRender(origin) {
   if (origin !== undefined) pendingOrigin = origin;
   if (renderQueued) return;
   renderQueued = true;
@@ -225,17 +220,6 @@ export function updateViewerState(patch, origin) {
 export function requestFitToCurrentResults() {
   pendingFit = true;
   scheduleViewerRender();
-}
-
-export function dispatchFilteredData() {
-  const detail = {
-    humedales: store.filteredFeatures,
-    establecimientos: store.filteredSecondaryFeatures,
-    primaryVisible: viewerState.view.humedales,
-    secondaryVisible: viewerState.view.establecimientos,
-    version: store.derivedSnapshot ? store.derivedSnapshot.version : 0
-  };
-  document.dispatchEvent(new CustomEvent('viewer:filtered', { detail }));
 }
 
 export function syncDashboardSummary() {

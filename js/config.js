@@ -1,4 +1,4 @@
-export const SATELLITE_STYLE = {
+const SATELLITE_STYLE = {
   version: 8,
   sources: {
     'satellite-tiles': {
@@ -90,7 +90,7 @@ export const DEFAULT_PROCESS_COLOR = { fill: '#94a3b8', line: '#64748b' };
 // --- Campos y valores de filtrado por capa (única definición) ---
 export const PRIMARY_PROCESS_FIELD = 'proceso_humedal_urbano';
 export const SECONDARY_TREATMENT_FIELD = 'tratamiento';
-export const SECONDARY_RUBRO_FIELD = 'rubro';
+const SECONDARY_RUBRO_FIELD = 'rubro';
 export const PRIMARY_PROCESS_VALUES = Object.keys(PROCESS_STYLES);
 export const SECONDARY_TREATMENT_VALUES = Object.keys(SECONDARY_STYLE.colors);
 
