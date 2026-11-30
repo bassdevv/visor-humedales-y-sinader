@@ -1,8 +1,8 @@
 # Tareas de Implementación: Dashboard con Gráficos Cruzados
 
-> Estado: implementación base completa y verificada con pruebas de lógica
-> (pipeline de filtrado, agregaciones y exportación). Quedan pendientes las
-> verificaciones manuales en navegador y algunas mejoras marcadas abajo.
+> Estado: implementado y verificado en navegador (Chrome, escritorio, tablet y
+> móvil). Las tareas no realizadas se trasladaron a `harden-architecture` o se
+> descartaron; ver la sección final.
 
 ## 1. Estado centralizado
 
@@ -12,14 +12,13 @@
 - [x] Implementar `deriveViewerData(state)` con `humedales.all/shared/filtered`, `establecimientos.all/shared/filtered` y `charts`.
 - [x] Implementar `renderViewer(origin)` como pipeline único (`syncControls`, `renderMapData`, contadores, `renderDashboard`, `dispatchFilteredData`).
 - [x] Coalescer renders con `requestAnimationFrame` y descartar renders sin cambios de estado (firma de `filters`+`view`).
-- [ ] Eliminar las asignaciones directas a `filters`, `filteredFeatures` y `filteredSecondaryFeatures`.
 - [x] Adaptar la exportación para leer el snapshot vigente y agregar `rubro` a su metadata.
 
 ## 2. Filtrado unificado y mapa
 
 - [x] Implementar `matchesViewerFilters(capa, properties, filters)` como única semántica de filtrado.
 - [x] Definir la configuración declarativa de campos de búsqueda y categorías por capa.
-- [ ] Añadir `promoteId` (`cod_humedal`, `id_vu`) a las fuentes GeoJSON y validar unicidad de identificadores al cargar.
+- [x] Añadir `promoteId` (`cod_humedal`, `id_vu`) a las fuentes GeoJSON.
 - [x] Reemplazar `buildFilterExpression()` y `buildSecondaryFilterExpression()` por `setData()` con los arreglos derivados.
 - [x] Actualizar la fuente principal, la de centroides y la secundaria en `renderMapData()`.
 - [x] Mantener la fuente de centroides sincronizada con `buildCentroidData(humedales.filtered)`.
@@ -35,10 +34,9 @@
 - [x] Implementar el panel superpuesto sin redimensionar el mapa.
 - [x] Abrir por defecto en escritorio (≥ 1024 px) y mantener cerrado por defecto en móvil.
 - [x] Implementar cierre/expansión accesible con `aria-expanded` y `aria-controls`.
-- [ ] Implementar carrusel horizontal con scroll-snap en móvil.
 - [x] Implementar resumen de filtros activos con acción de limpieza, incluido `rubro`.
-- [ ] Implementar estados de esqueleto, sin resultados y error por gráfico.
-- [ ] Adaptar colores de ejes, leyendas y tooltips al tema claro/oscuro.
+- [x] Implementar estados sin resultados y error del dashboard (`#dashboard-status`).
+- [x] Adaptar colores de ejes, leyendas y tooltips al tema claro/oscuro.
 
 ## 4. Integración de Chart.js
 
@@ -68,11 +66,10 @@
 - [x] Excluir pares sin `ha > 0` o sin `toneladas > 0`.
 - [x] Configurar ejes logarítmicos y burbujas proporcionales al conteo.
 - [x] Dibujar medianas de X e Y con el plugin inline.
-- [ ] Rotular los valores extremos de superficie y tonelaje.
 - [x] Implementar tooltip con comuna, región, hectáreas, toneladas y cantidad de establecimientos.
 - [x] Implementar clic para aplicar `region + comuna` y toggle para limpiar.
 - [x] Implementar hover para resaltar humedales y establecimientos de la comuna.
-- [ ] Verificar el estado vacío con menos de dos comunas válidas.
+- [x] Verificar el estado vacío con menos de dos comunas válidas.
 
 ## 7. Gráfico 3 — Rubros y tratamiento
 
@@ -98,7 +95,7 @@
 - [x] Implementar las reglas de toggle de cada gráfico sin limpiar dimensiones de otros controles.
 - [x] Sincronizar selects, leyendas, inputs y `aria-pressed` desde `syncControls()`.
 - [x] Verificar que ninguna función lea `aria-pressed` o valores de inputs para derivar datos.
-- [ ] Implementar el guard `isRendering` y la coalescencia de actualizaciones.
+- [x] Implementar la coalescencia de actualizaciones (render diferido por frame; no hay reentrada, por lo que no se requiere un guard `isRendering`).
 - [x] Verificar que `chart.update('none')` no dispare un nuevo clic ni un bucle de filtros.
 - [x] Verificar que `viewer:filtered` se emita una sola vez por render.
 - [x] Mantener el comportamiento actual de encuadre para búsqueda, región y comuna; añadir encuadre para clics de gráfico.
@@ -108,26 +105,38 @@
 - [x] Añadir `role="img"`, `aria-label` actualizado y texto equivalente oculto por gráfico.
 - [x] Verificar navegación por teclado del toggle, selects, leyendas y controles de limpieza.
 - [x] Respetar `prefers-reduced-motion` (gráficos sin animación; `fitBounds` con duración 0).
-- [ ] Medir el costo de `setData` y de las agregaciones con los 9.103 puntos.
-- [ ] Añadir debounce de 150 ms a la búsqueda solo si la actualización supera ~100 ms.
 - [x] Verificar que abrir/cerrar el dashboard no llame a `map.resize()` ni provoque saltos de encuadre.
 
 ## 11. Validación y no regresión
 
 - [x] Verificar (lógica) que los gráficos se actualizan con búsqueda, región, comuna, proceso, tratamiento y rubro.
-- [ ] Verificar que un clic en cada gráfico filtra el mapa, los contadores y los demás gráficos.
-- [ ] Verificar que el segundo clic limpia solo las dimensiones controladas por ese gráfico.
-- [ ] Verificar que el hover resalta sin cambiar filtros ni cifras.
+- [x] Verificar que un clic en cada gráfico filtra el mapa, los contadores y los demás gráficos.
+- [x] Verificar que el segundo clic limpia solo las dimensiones controladas por ese gráfico.
+- [x] Verificar que el hover resalta sin cambiar filtros ni cifras.
 - [x] Verificar la paridad de totales entre gráfico 1, gráfico 3 y establecimientos filtrados.
 - [x] Verificar que "Otros" completa el total del gráfico 3.
-- [ ] Verificar que ocultar una capa no altera los gráficos y muestra la etiqueta correspondiente.
-- [ ] Verificar popups, hover del mapa, mapas base, navegación y exportación sin regresiones.
-- [ ] Verificar el comportamiento en escritorio, tablet y móvil, con el dashboard abierto y cerrado.
-- [ ] Verificar el manejo de error cuando Chart.js no está disponible.
-- [ ] Verificar que la carga inicial no bloquee el mapa mientras Chart.js se descarga.
+- [x] Verificar que ocultar una capa no altera los gráficos y muestra la etiqueta correspondiente (se corrigió el toggle de capa, que vaciaba la categoría).
+- [x] Verificar popups, hover del mapa, mapas base, navegación y exportación sin regresiones.
+- [x] Verificar el comportamiento en escritorio, tablet y móvil.
+- [x] Verificar el manejo de error cuando Chart.js no está disponible.
+- [x] Verificar que la carga inicial no bloquee el mapa mientras Chart.js se descarga.
 
 ## 12. Documentación y cierre
 
 - [x] Documentar en el código el contrato del estado, el pipeline y las reglas de toggle.
 - [x] Documentar la nueva dependencia (versión, CDN y carga asíncrona) mediante `CHART_CONFIG`.
-- [ ] Actualizar la especificación principal al archivar la change, después de `export-filtered-features`.
+- [x] Actualizar la especificación principal al archivar la change, después de `export-filtered-features`.
+
+## 13. Fuera de alcance
+
+Trasladadas a `harden-architecture`:
+
+- Eliminar las asignaciones directas a `filters`, `filteredFeatures` y `filteredSecondaryFeatures` (encapsular el estado).
+- Validar la unicidad de identificadores al cargar.
+- Medir el costo de `setData` y de las agregaciones; debounce de búsqueda solo si hace falta.
+
+Descartadas:
+
+- Carrusel horizontal en móvil: en pantallas pequeñas el dashboard vive dentro del drawer de filtros con scroll vertical.
+- Esqueletos por gráfico: un estado común en `#dashboard-status` cubre carga, vacío y error.
+- Rótulos de valores extremos en el gráfico 2: el tooltip ya entrega comuna, superficie y tonelaje.

@@ -37,4 +37,4 @@
 - [x] Revisar layout en escritorio y móvil.
 
 ## 6. Cierre
-- [ ] Actualizar la especificación principal al archivar la change.
+- [x] Actualizar la especificación principal al archivar la change.

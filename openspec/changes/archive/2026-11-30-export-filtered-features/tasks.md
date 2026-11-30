@@ -39,4 +39,4 @@
 
 ## 6. Documentación y cierre
 - [x] Documentar el uso y las limitaciones (nombres de campo DBF, WGS84) en el propio código o en el README si existe.
-- [ ] Actualizar la especificación principal al archivar la change.
+- [x] Actualizar la especificación principal al archivar la change.
