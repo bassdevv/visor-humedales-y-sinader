@@ -1,53 +1,40 @@
 import { CONFIG, SECONDARY_CONFIG, REGION_ALIASES } from './config.js';
-import { setDataset } from './state.js';
+import { setDataset, renderViewer } from './state.js';
 import { escapeHtml, normalizeProperties } from './utils.js';
 import { populateFilterControls } from './filters.js';
-import { applyDataToMap, applySecondaryToMap, fitMapToData } from './layers.js';
+import { ensureMapLayers, fitMapToData } from './layers.js';
 
-// ==========================================
-// CARGA DE LA CAPA PRINCIPAL (HUMEDALES)
-// ==========================================
-export async function loadGeoJsonData() {
-  const statusEl = document.getElementById('layer-status');
-  try {
-    if (window.location.protocol === 'file:') {
-      throw new Error('Abre el visor con un servidor local: python -m http.server 8000');
-    }
+// Descarga y validación
 
-    const response = await fetch(CONFIG.geojsonUrl);
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}: No se pudo cargar ${CONFIG.geojsonUrl}`);
-    }
-
-    const data = await response.json();
-    normalizeProperties(data);
-    setDataset('humedales', data);
-    populateFilterControls();
-    applyDataToMap();
-
-    const totalFeatures = data.features ? data.features.length : 0;
-    if (statusEl) {
-      statusEl.innerHTML = `
-        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-        <span>${totalFeatures} humedales cargados</span>
-      `;
-    }
-
-    fitMapToData(data.features);
-  } catch (err) {
-    console.error('Error cargando GeoJSON:', err);
-    if (statusEl) {
-      statusEl.innerHTML = `
-        <span class="w-2 h-2 rounded-full bg-rose-500"></span>
-        <span class="text-rose-500">${escapeHtml(err.message)}</span>
-      `;
-    }
+async function fetchFeatureCollection(url, label) {
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}: No se pudo cargar ${url}`);
   }
+  const data = await response.json();
+  if (!data || data.type !== 'FeatureCollection' || !Array.isArray(data.features)) {
+    throw new Error(`El archivo de ${label} no es un FeatureCollection válido`);
+  }
+  return data;
 }
 
-// ==========================================
-// CARGA DE LA CAPA SECUNDARIA (SINADER 2024)
-// ==========================================
+function warnDuplicateIds(data, field, label) {
+  const seen = new Set();
+  let duplicates = 0;
+  data.features.forEach((feature) => {
+    const id = feature.properties ? feature.properties[field] : undefined;
+    if (id === undefined || id === null || id === '') return;
+    if (seen.has(id)) duplicates += 1;
+    else seen.add(id);
+  });
+  if (duplicates > 0) {
+    console.warn(`${label}: ${duplicates} identificadores repetidos en "${field}"; el resaltado por id puede ser inexacto.`);
+  }
+  return duplicates;
+}
+
+// Normalización de SINADER
+
 function normalizeSecondaryData(data) {
   data.features = data.features.filter((feature) => {
     if (!feature || !feature.geometry || feature.geometry.type !== 'Point') return false;
@@ -82,40 +69,55 @@ function normalizeSecondaryData(data) {
   return data;
 }
 
-export async function loadSecondaryLayer() {
-  const statusEl = document.getElementById('secondary-status');
-  try {
-    if (window.location.protocol === 'file:') {
-      throw new Error('Requiere servidor local');
-    }
+// Indicadores de estado
 
-    const response = await fetch(SECONDARY_CONFIG.geojsonUrl);
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}: No se pudo cargar ${SECONDARY_CONFIG.geojsonUrl}`);
-    }
+function setLayerStatus(elementId, ok, message) {
+  const el = document.getElementById(elementId);
+  if (!el) return;
+  el.innerHTML = ok
+    ? `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>${escapeHtml(message)}</span>`
+    : `<span class="w-2 h-2 rounded-full bg-rose-500"></span><span class="text-rose-500">${escapeHtml(message)}</span>`;
+}
 
-    const data = await response.json();
-    if (!data || data.type !== 'FeatureCollection' || !Array.isArray(data.features)) {
-      throw new Error('El archivo SINADER no es un FeatureCollection válido');
-    }
+// Carga inicial
 
-    setDataset('establecimientos', normalizeSecondaryData(data));
-    populateFilterControls();
-    applySecondaryToMap();
-
-    if (statusEl) {
-      statusEl.innerHTML = `
-        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-        <span>${data.features.length} establecimientos SINADER</span>
-      `;
-    }
-  } catch (err) {
-    console.error('Error cargando capa SINADER:', err);
-    if (statusEl) {
-      statusEl.innerHTML = `
-        <span class="w-2 h-2 rounded-full bg-rose-500"></span>
-        <span class="text-rose-500">SINADER no disponible</span>
-      `;
-    }
+export async function loadDatasets() {
+  if (window.location.protocol === 'file:') {
+    setLayerStatus('layer-status', false, 'Abre el visor con un servidor local: python -m http.server 8000');
+    setLayerStatus('secondary-status', false, 'Requiere servidor local');
+    return;
   }
+
+  const [primary, secondary] = await Promise.allSettled([
+    fetchFeatureCollection(CONFIG.geojsonUrl, 'humedales'),
+    fetchFeatureCollection(SECONDARY_CONFIG.geojsonUrl, 'SINADER')
+  ]);
+
+  if (primary.status === 'fulfilled') {
+    normalizeProperties(primary.value);
+    warnDuplicateIds(primary.value, 'cod_humedal', 'Humedales');
+    setDataset('humedales', primary.value);
+    setLayerStatus('layer-status', true, `${primary.value.features.length} humedales cargados`);
+  } else {
+    console.error('Error cargando humedales:', primary.reason);
+    setLayerStatus('layer-status', false, primary.reason.message);
+  }
+
+  if (secondary.status === 'fulfilled') {
+    normalizeSecondaryData(secondary.value);
+    warnDuplicateIds(secondary.value, 'id_vu', 'SINADER');
+    setDataset('establecimientos', secondary.value);
+    setLayerStatus('secondary-status', true, `${secondary.value.features.length} establecimientos SINADER`);
+  } else {
+    console.error('Error cargando capa SINADER:', secondary.reason);
+    setLayerStatus('secondary-status', false, 'SINADER no disponible');
+  }
+
+  const loaded = [primary, secondary].filter((result) => result.status === 'fulfilled');
+  if (!loaded.length) return;
+
+  populateFilterControls();
+  ensureMapLayers();
+  renderViewer('load');
+  fitMapToData(loaded[0].value.features);
 }

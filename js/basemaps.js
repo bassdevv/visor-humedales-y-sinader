@@ -1,6 +1,6 @@
 import { map } from './map.js';
 import { CONFIG, DARK_BASEMAP_PALETTE } from './config.js';
-import { applyDataToMap, applySecondaryToMap } from './layers.js';
+import { ensureMapLayers } from './layers.js';
 import { applyBufferToMap } from './buffer.js';
 import { applyChartTheme } from './charts.js';
 
@@ -66,8 +66,7 @@ export function setBasemap(styleName) {
     if (restored || token !== styleRestoreToken || !map.isStyleLoaded()) return;
     restored = true;
     tintDarkBasemap();
-    applyDataToMap();
-    applySecondaryToMap();
+    ensureMapLayers();
     applyBufferToMap();
   };
   map.once('idle', restoreData);

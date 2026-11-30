@@ -11,7 +11,6 @@ import {
   getView,
   getSnapshot,
   getDataset,
-  renderViewer,
   registerRenderHook,
   registerFitHandler
 } from './state.js';
@@ -51,22 +50,9 @@ function buildCentroidData(data) {
   return { type: 'FeatureCollection', features };
 }
 
-let pendingDataApply = false;
-
-export function applyDataToMap() {
+function addPrimaryLayers() {
   const data = getDataset('humedales');
   if (!data) return;
-
-  if (!map.isStyleLoaded()) {
-    if (!pendingDataApply) {
-      pendingDataApply = true;
-      map.once('idle', () => {
-        pendingDataApply = false;
-        applyDataToMap();
-      });
-    }
-    return;
-  }
 
   if (!map.getSource(CONFIG.sourceId)) {
     map.addSource(CONFIG.sourceId, {
@@ -124,9 +110,6 @@ export function applyDataToMap() {
     });
   }
 
-  setLayersVisibility(getView().humedales);
-  moveSecondaryToTop();
-  renderViewer('load');
 }
 
 function setLayersVisibility(visible) {
@@ -198,22 +181,9 @@ function bindSecondaryInteractions() {
   secondaryInteractionsBound = true;
 }
 
-let pendingSecondaryApply = false;
-
-export function applySecondaryToMap() {
+function addSecondaryLayers() {
   const data = getDataset('establecimientos');
   if (!data) return;
-
-  if (!map.isStyleLoaded()) {
-    if (!pendingSecondaryApply) {
-      pendingSecondaryApply = true;
-      map.once('idle', () => {
-        pendingSecondaryApply = false;
-        applySecondaryToMap();
-      });
-    }
-    return;
-  }
 
   if (!map.getSource(SECONDARY_CONFIG.sourceId)) {
     map.addSource(SECONDARY_CONFIG.sourceId, {
@@ -230,9 +200,26 @@ export function applySecondaryToMap() {
   });
 
   bindSecondaryInteractions();
-  setSecondaryVisibility(getView().establecimientos);
+}
+
+let pendingEnsure = false;
+
+export function ensureMapLayers() {
+  if (!map.isStyleLoaded()) {
+    if (!pendingEnsure) {
+      pendingEnsure = true;
+      map.once('idle', () => {
+        pendingEnsure = false;
+        ensureMapLayers();
+      });
+    }
+    return;
+  }
+
+  addPrimaryLayers();
+  addSecondaryLayers();
   moveSecondaryToTop();
-  renderViewer('load');
+  renderMapData();
 }
 
 // ==========================================
