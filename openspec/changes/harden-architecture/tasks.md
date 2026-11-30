@@ -22,3 +22,10 @@
 - [x] Validar la unicidad de `cod_humedal` e `id_vu` al cargar.
 - [x] Unificar `applyDataToMap()` y `applySecondaryToMap()` en `ensureMapLayers()`, sin derivar de nuevo el snapshot al cambiar de estilo.
 - [x] Verificar la carga con una de las dos capas no disponible.
+
+## 4. Organización y componentes
+
+- [x] Agrupar los módulos en `core/`, `data/`, `map/`, `features/`, `ui/` y `components/`; renombrar `data.js` a `data/loader.js`.
+- [x] Extraer el marcado de `index.html` a custom elements sin Shadow DOM (`defineComponent`).
+- [x] Registrar los componentes en `main.js` antes de inicializar la interfaz.
+- [x] Verificar que el layout es idéntico al anterior en escritorio y móvil (49 elementos, 0 diferencias).

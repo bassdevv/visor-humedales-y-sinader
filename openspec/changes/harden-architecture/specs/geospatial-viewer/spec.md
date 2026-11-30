@@ -1,5 +1,25 @@
 ## MODIFIED Requirements
 
+### Requirement: Arquitectura Zero-Server modular sin paso de build
+The system SHALL be served as static files with `index.html` as the single entrypoint. `index.html` SHALL only declare the page layout and the interface components as custom elements; each component SHALL be an ES module under `js/components/` that renders its own markup without Shadow DOM, so Tailwind CSS and `css/styles.css` keep applying. The Vanilla JavaScript SHALL be organized into ES modules grouped by layer (`core/`, `data/`, `map/`, `features/`, `ui/`, `components/`) and loaded natively through `<script type="module">`, without requiring a compilation, bundling or backend runtime. Tailwind CSS is loaded via CDN.
+
+#### Scenario: Carga sin bundler
+- **GIVEN** an HTTP static server or GitHub Pages environment
+- **WHEN** the root `index.html` file is loaded by a modern browser
+- **THEN** the browser loads `js/main.js` and resolves the ES module graph under `js/` natively, without a bundler
+- **AND** the application initializes completely without server-side rendering or backend dependencies.
+
+#### Scenario: Módulos por dominio
+- **GIVEN** the JavaScript is grouped by layer: `core/` (configuración, estado, utilidades), `data/` (carga), `map/` (mapa, mapas base, capas, popups), `features/` (filtros, gráficos, exportación, buffer), `ui/` (eventos) and `components/` (marcado)
+- **WHEN** a developer modifies one module
+- **THEN** the change is isolated to that module and its public exports, without touching a monolithic script.
+
+#### Scenario: Componentes de interfaz
+- **GIVEN** `index.html` declares the panels as custom elements (`<filter-panel>`, `<dashboard-panel>`, `<basemap-switcher>`, `<status-card>`, among others)
+- **WHEN** `js/main.js` registers the components before initializing the interface
+- **THEN** each element renders its markup once, synchronously and without extra network requests
+- **AND** the element ids used by the modules and the stylesheet remain unchanged.
+
 ### Requirement: Fuente única de verdad para los filtros
 
 The system SHALL maintain exactly one authoritative in-memory filter state that drives the map, the charts, the counters, the legends, and the export.
