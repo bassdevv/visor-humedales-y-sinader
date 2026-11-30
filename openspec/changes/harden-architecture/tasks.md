@@ -54,3 +54,10 @@
 - [x] Añadir favicon.
 - [x] Verificar estilos calculados de 522 elementos de la interfaz y 16 controles del mapa contra la versión original (sin diferencias).
 - [x] Verificar que el build no pide scripts ni hojas de estilo a CDNs externos.
+
+## 7. Pruebas
+
+- [x] Extraer las agregaciones de gráficos a `features/chart-data.js` y la normalización de datos a `data/normalize.js`, sin dependencias de DOM ni MapLibre.
+- [x] Añadir 32 pruebas con `node:test` para utilidades, estado (predicado, normalización, congelado, coalescencia, caché por capa), agregaciones y normalización.
+- [x] Añadir `npm test` y ejecutarlo en el workflow antes del build.
+- [x] Verificar que las pruebas detectan errores introducidos a propósito (5 de 5 mutaciones detectadas).

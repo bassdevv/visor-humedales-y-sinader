@@ -320,3 +320,23 @@ The system SHALL download both datasets in parallel, wait for both results, and 
 - **WHEN** the new style is ready
 - **THEN** sources and layers are re-added and filled from the current snapshot
 - **AND** the snapshot is not derived again.
+
+### Requirement: Pruebas automatizadas de la lógica
+The system SHALL cover the pure logic (filter predicate and normalization, derived snapshot, chart aggregations, data normalization and utilities) with unit tests that run in Node without a browser, and the deploy workflow SHALL run them before building.
+
+#### Scenario: Ejecución local
+- **GIVEN** a developer with the dependencies installed
+- **WHEN** they run `npm test`
+- **THEN** the tests under `tests/` run with `node:test`, without additional test dependencies.
+
+#### Scenario: Bloqueo del despliegue
+- **GIVEN** a push to `main`
+- **WHEN** a unit test fails
+- **THEN** the workflow stops before `npm run build`
+- **AND** the site is not published.
+
+#### Scenario: Lógica separada del DOM y del mapa
+- **GIVEN** the chart aggregations and the data normalization
+- **WHEN** they are imported by the tests
+- **THEN** they live in modules without DOM or MapLibre dependencies (`features/chart-data.js`, `data/normalize.js`).
+

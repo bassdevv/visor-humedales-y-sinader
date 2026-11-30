@@ -79,8 +79,9 @@ exportación y análisis de buffer.
 | Arquitectura | Zero-Server (sin backend ni claves de API) |
 | Metodología | **Spec-Driven Development (SDD)** con **OpenSpec** |
 
-**Desarrollo**: `npm install` y `npm run dev`. `npm run build` genera `dist/`, que la GitHub
-Action publica en Pages en cada push a `main`.
+**Desarrollo**: `npm install` y `npm run dev`. `npm test` ejecuta las pruebas unitarias y
+`npm run build` genera `dist/`; la GitHub Action ejecuta ambos y publica en Pages en cada push
+a `main`.
 
 ---
 
