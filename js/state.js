@@ -1,8 +1,8 @@
 import { LAYER_FILTERS, PRIMARY_PROCESS_VALUES, SECONDARY_TREATMENT_VALUES } from './config.js';
 import { getUniqueSorted } from './utils.js';
 
-// --- Estado central (única fuente de verdad de los filtros) ---
-export const viewerState = {
+// Estado central: solo este módulo lo muta; el resto lee copias congeladas.
+const viewerState = {
   filters: {
     search: '',
     region: '',
@@ -16,21 +16,57 @@ export const viewerState = {
     establecimientos: true
   }
 };
-export const filters = viewerState.filters;
 
-// --- Datos compartidos entre módulos (mutados a través de la app) ---
-export const store = {
-  geojsonData: null,
-  secondaryData: null,
-  derivedSnapshot: null,
-  filteredFeatures: [],
-  filteredSecondaryFeatures: []
+const datasets = {
+  humedales: null,
+  establecimientos: null
 };
+
+let snapshot = null;
+let frozenFilters = null;
+let frozenView = null;
 
 const renderHooks = [];
 const regionChangeHooks = [];
 let fitHandler = null;
 let chartDataBuilder = () => ({});
+
+function freezeFilters() {
+  const copy = { ...viewerState.filters };
+  ['proceso', 'tratamiento', 'rubro'].forEach((key) => {
+    if (Array.isArray(copy[key])) copy[key] = Object.freeze([...copy[key]]);
+  });
+  frozenFilters = Object.freeze(copy);
+  frozenView = Object.freeze({ ...viewerState.view });
+}
+
+freezeFilters();
+
+export function getFilters() {
+  return frozenFilters;
+}
+
+export function getView() {
+  return frozenView;
+}
+
+export function getSnapshot() {
+  return snapshot;
+}
+
+export function getDataset(capa) {
+  return datasets[capa] || null;
+}
+
+export function setDataset(capa, data) {
+  if (!(capa in datasets)) throw new Error(`Capa desconocida: ${capa}`);
+  datasets[capa] = data;
+}
+
+function datasetFeatures(capa) {
+  const data = datasets[capa];
+  return data && Array.isArray(data.features) ? data.features : [];
+}
 
 export function registerRenderHook(fn) {
   renderHooks.push(fn);
@@ -55,7 +91,7 @@ function isCategorySelected(selection, value) {
 }
 
 // Único predicado de filtrado: lo comparten mapa, gráficos, contadores y exportación.
-export function matchesViewerFilters(capa, props, omitKey) {
+export function matchesViewerFilters(capa, props, omitKey, filters = viewerState.filters) {
   const config = LAYER_FILTERS[capa];
   if (!config) return true;
 
@@ -77,20 +113,11 @@ export function matchesViewerFilters(capa, props, omitKey) {
 }
 
 function filterLayer(capa, omitKey) {
-  const source = capa === 'humedales' ? store.geojsonData : store.secondaryData;
-  if (!source || !Array.isArray(source.features)) return [];
-  return source.features.filter((feature) => matchesViewerFilters(capa, feature.properties || {}, omitKey));
+  return datasetFeatures(capa).filter((feature) => matchesViewerFilters(capa, feature.properties || {}, omitKey));
 }
 
 function getSharedFeatures() {
-  const features = [];
-  if (store.geojsonData && Array.isArray(store.geojsonData.features)) {
-    features.push(...store.geojsonData.features);
-  }
-  if (store.secondaryData && Array.isArray(store.secondaryData.features)) {
-    features.push(...store.secondaryData.features);
-  }
-  return features;
+  return [...datasetFeatures('humedales'), ...datasetFeatures('establecimientos')];
 }
 
 export function knownRegions() {
@@ -106,33 +133,26 @@ export function knownComunas(region) {
 }
 
 function deriveViewerData() {
-  const humedalesAll = store.geojsonData && Array.isArray(store.geojsonData.features) ? store.geojsonData.features : [];
-  const establecimientosAll = store.secondaryData && Array.isArray(store.secondaryData.features) ? store.secondaryData.features : [];
-
-  const snapshot = {
-    humedales: {
-      all: humedalesAll,
+  const derived = {
+    humedales: Object.freeze({
+      all: datasetFeatures('humedales'),
       shared: filterLayer('humedales', 'proceso'),
       filtered: filterLayer('humedales')
-    },
-    establecimientos: {
-      all: establecimientosAll,
+    }),
+    establecimientos: Object.freeze({
+      all: datasetFeatures('establecimientos'),
       shared: filterLayer('establecimientos', 'tratamiento'),
       filtered: filterLayer('establecimientos')
-    }
+    })
   };
-
-  snapshot.charts = chartDataBuilder(snapshot);
-  return snapshot;
+  derived.charts = chartDataBuilder(derived);
+  return Object.freeze(derived);
 }
 
 // Pipeline único de renderizado: deriva una vez y alimenta todas las vistas.
 export function renderViewer(origin) {
-  store.derivedSnapshot = deriveViewerData();
-  store.filteredFeatures = store.derivedSnapshot.humedales.filtered;
-  store.filteredSecondaryFeatures = store.derivedSnapshot.establecimientos.filtered;
+  snapshot = deriveViewerData();
   lastRenderSignature = viewerSignature();
-
   renderHooks.forEach((fn) => fn(origin));
 }
 
@@ -210,6 +230,7 @@ export function updateViewerState(patch, origin) {
   if (patch && patch.view) {
     Object.assign(viewerState.view, patch.view);
   }
+  freezeFilters();
 
   if (regionChanged) regionChangeHooks.forEach((fn) => fn());
 
@@ -225,14 +246,15 @@ export function requestFitToCurrentResults() {
 export function syncDashboardSummary() {
   const el = document.getElementById('dashboard-summary');
   if (!el) return;
+  const { filters, view } = viewerState;
   const parts = [];
   if (filters.search) parts.push(`Buscar: "${filters.search}"`);
   if (filters.region) parts.push(`Región: ${filters.region}`);
   if (filters.comuna) parts.push(`Comuna: ${filters.comuna}`);
-  if (filters.proceso) parts.push(`Proceso: ${filters.proceso.join(', ')}`);
-  if (filters.tratamiento) parts.push(`Tratamiento: ${filters.tratamiento.join(', ')}`);
+  if (filters.proceso) parts.push(`Proceso: ${filters.proceso.join(', ') || 'ninguno'}`);
+  if (filters.tratamiento) parts.push(`Tratamiento: ${filters.tratamiento.join(', ') || 'ninguno'}`);
   if (filters.rubro) parts.push(`Rubro: ${filters.rubro.join(', ')}`);
-  if (!viewerState.view.humedales) parts.push('Capa humedales oculta');
-  if (!viewerState.view.establecimientos) parts.push('Capa SINADER oculta');
+  if (!view.humedales) parts.push('Capa humedales oculta');
+  if (!view.establecimientos) parts.push('Capa SINADER oculta');
   el.textContent = parts.length ? parts.join(' · ') : 'Sin filtros activos';
 }

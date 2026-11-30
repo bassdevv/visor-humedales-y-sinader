@@ -1,5 +1,5 @@
 import { CONFIG, SECONDARY_CONFIG, REGION_ALIASES } from './config.js';
-import { store } from './state.js';
+import { setDataset } from './state.js';
 import { escapeHtml, normalizeProperties } from './utils.js';
 import { populateFilterControls } from './filters.js';
 import { applyDataToMap, applySecondaryToMap, fitMapToData } from './layers.js';
@@ -19,12 +19,13 @@ export async function loadGeoJsonData() {
       throw new Error(`HTTP ${response.status}: No se pudo cargar ${CONFIG.geojsonUrl}`);
     }
 
-    store.geojsonData = await response.json();
-    normalizeProperties(store.geojsonData);
+    const data = await response.json();
+    normalizeProperties(data);
+    setDataset('humedales', data);
     populateFilterControls();
     applyDataToMap();
 
-    const totalFeatures = store.geojsonData.features ? store.geojsonData.features.length : 0;
+    const totalFeatures = data.features ? data.features.length : 0;
     if (statusEl) {
       statusEl.innerHTML = `
         <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
@@ -32,7 +33,7 @@ export async function loadGeoJsonData() {
       `;
     }
 
-    fitMapToData(store.geojsonData.features);
+    fitMapToData(data.features);
   } catch (err) {
     console.error('Error cargando GeoJSON:', err);
     if (statusEl) {
@@ -98,14 +99,14 @@ export async function loadSecondaryLayer() {
       throw new Error('El archivo SINADER no es un FeatureCollection válido');
     }
 
-    store.secondaryData = normalizeSecondaryData(data);
+    setDataset('establecimientos', normalizeSecondaryData(data));
     populateFilterControls();
     applySecondaryToMap();
 
     if (statusEl) {
       statusEl.innerHTML = `
         <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-        <span>${store.secondaryData.features.length} establecimientos SINADER</span>
+        <span>${data.features.length} establecimientos SINADER</span>
       `;
     }
   } catch (err) {

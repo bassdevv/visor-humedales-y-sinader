@@ -1,17 +1,20 @@
 import { EXPORT_CONFIG } from './config.js';
-import { filters, store, viewerState, registerRenderHook } from './state.js';
+import { getFilters, getView, getSnapshot, registerRenderHook } from './state.js';
 import { withCapa, downloadBlob } from './utils.js';
 
 let shpWritePromise = null;
 let exportInProgress = false;
 
 export function getExportableFeatures() {
+  const snapshot = getSnapshot();
+  const view = getView();
   const features = [];
-  if (viewerState.view.humedales) {
-    store.filteredFeatures.forEach((feature) => features.push(withCapa(feature, 'humedales')));
+  if (!snapshot) return features;
+  if (view.humedales) {
+    snapshot.humedales.filtered.forEach((feature) => features.push(withCapa(feature, 'humedales')));
   }
-  if (viewerState.view.establecimientos) {
-    store.filteredSecondaryFeatures.forEach((feature) => features.push(withCapa(feature, 'establecimientos')));
+  if (view.establecimientos) {
+    snapshot.establecimientos.filtered.forEach((feature) => features.push(withCapa(feature, 'establecimientos')));
   }
   return features;
 }
@@ -22,6 +25,8 @@ function exportFilename(extension) {
 }
 
 function buildExportMetadata(features) {
+  const filters = getFilters();
+  const view = getView();
   return {
     generado: new Date().toISOString(),
     fuente: 'Humedales Urbanos y Establecimientos SINADER (MMA · SIMBIO + SINADER 2024)',
@@ -36,8 +41,8 @@ function buildExportMetadata(features) {
       proceso: filters.proceso,
       tratamiento: filters.tratamiento,
       rubro: filters.rubro,
-      grupoHumedalesVisible: viewerState.view.humedales,
-      grupoSinaderVisible: viewerState.view.establecimientos
+      grupoHumedalesVisible: view.humedales,
+      grupoSinaderVisible: view.establecimientos
     }
   };
 }

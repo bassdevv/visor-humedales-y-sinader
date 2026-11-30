@@ -1,7 +1,7 @@
 import { CHART_CONFIG, SECONDARY_STYLE, SECONDARY_TREATMENT_VALUES } from './config.js';
 import {
-  store,
-  filters,
+  getFilters,
+  getSnapshot,
   updateViewerState,
   requestFitToCurrentResults,
   syncDashboardSummary,
@@ -428,8 +428,9 @@ function buildChartData(snapshot) {
 }
 
 function updateCharts() {
-  if (!chartsReady || !store.derivedSnapshot || !store.derivedSnapshot.charts) return;
-  const data = store.derivedSnapshot.charts;
+  const snapshot = getSnapshot();
+  if (!chartsReady || !snapshot || !snapshot.charts) return;
+  const data = snapshot.charts;
 
   const regions = data.regionTreatment || [];
   if (charts.region) {
@@ -470,8 +471,8 @@ function updateCharts() {
   }
 
   if (!chartError) {
-    const empty = store.derivedSnapshot.establecimientos.filtered.length === 0
-      && store.derivedSnapshot.humedales.filtered.length === 0;
+    const empty = snapshot.establecimientos.filtered.length === 0
+      && snapshot.humedales.filtered.length === 0;
     setDashboardStatus(empty ? 'Sin resultados para los filtros actuales' : '', 'idle');
   }
 
@@ -486,12 +487,13 @@ function setChartSummary(canvasId, text) {
 }
 
 function updateChartSummaries() {
-  if (!store.derivedSnapshot || !store.derivedSnapshot.charts) return;
-  const totalTonnage = store.derivedSnapshot.establecimientos.filtered
+  const snapshot = getSnapshot();
+  if (!snapshot || !snapshot.charts) return;
+  const totalTonnage = snapshot.establecimientos.filtered
     .reduce((sum, feature) => sum + (Number((feature.properties || {}).toneladas) || 0), 0);
-  const regionCount = (store.derivedSnapshot.charts.regionTreatment || []).length;
-  const pressureCount = store.derivedSnapshot.charts.comunaPressure ? store.derivedSnapshot.charts.comunaPressure.points.length : 0;
-  const rubroCount = store.derivedSnapshot.charts.rubroTreatment ? store.derivedSnapshot.charts.rubroTreatment.rows.length : 0;
+  const regionCount = (snapshot.charts.regionTreatment || []).length;
+  const pressureCount = snapshot.charts.comunaPressure ? snapshot.charts.comunaPressure.points.length : 0;
+  const rubroCount = snapshot.charts.rubroTreatment ? snapshot.charts.rubroTreatment.rows.length : 0;
 
   setChartSummary('chart-region', `Tonelaje por región y tratamiento: ${formatChartNumber(totalTonnage)} t en ${regionCount} regiones.`);
   setChartSummary('chart-comuna', `Superficie de humedales y tonelaje por comuna: ${pressureCount} comunas con ambas capas.`);
@@ -507,6 +509,7 @@ async function renderDashboard() {
 function handleChartClick(key, elements, chart) {
   if (!elements || !elements.length) return;
   const element = elements[0];
+  const filters = getFilters();
 
   if (key === 'region') {
     const region = chart.data.labels[element.index];

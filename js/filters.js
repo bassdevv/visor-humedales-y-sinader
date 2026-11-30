@@ -6,9 +6,10 @@ import {
 } from './config.js';
 import { getUniqueSorted, countBy, setText } from './utils.js';
 import {
-  viewerState,
-  filters,
-  store,
+  getFilters,
+  getView,
+  getSnapshot,
+  getDataset,
   updateViewerState,
   knownRegions,
   knownComunas,
@@ -25,37 +26,36 @@ function updateFilterCount() {
   const countEl = document.getElementById('filter-count');
   const primaryLegendEl = document.getElementById('legend-primary');
   const secondaryLegendEl = document.getElementById('legend-secondary');
-  if (primaryLegendEl) primaryLegendEl.textContent = store.filteredFeatures.length;
-  if (secondaryLegendEl) secondaryLegendEl.textContent = store.filteredSecondaryFeatures.length;
+  const snapshot = getSnapshot();
+  const view = getView();
+  const humedales = snapshot.humedales.filtered.length;
+  const establecimientos = snapshot.establecimientos.filtered.length;
+  if (primaryLegendEl) primaryLegendEl.textContent = humedales;
+  if (secondaryLegendEl) secondaryLegendEl.textContent = establecimientos;
   if (!countEl) return;
 
-  const primaryLabel = viewerState.view.humedales
-    ? `${store.filteredFeatures.length} humedales`
-    : 'Humedales ocultos';
+  const primaryLabel = view.humedales ? `${humedales} humedales` : 'Humedales ocultos';
 
-  if (!store.secondaryData) {
-    const total = store.geojsonData && Array.isArray(store.geojsonData.features)
-      ? store.geojsonData.features.length
-      : 0;
-    countEl.textContent = viewerState.view.humedales
-      ? `${store.filteredFeatures.length} de ${total}`
-      : primaryLabel;
+  if (!getDataset('establecimientos')) {
+    const total = snapshot.humedales.all.length;
+    countEl.textContent = view.humedales ? `${humedales} de ${total}` : primaryLabel;
     return;
   }
 
-  const secondaryLabel = viewerState.view.establecimientos
-    ? `${store.filteredSecondaryFeatures.length} est.`
+  const secondaryLabel = view.establecimientos
+    ? `${establecimientos} est.`
     : 'SINADER oculto';
   countEl.textContent = `${primaryLabel} · ${secondaryLabel}`;
 }
 
 function updateLegendCounts() {
-  if (!store.derivedSnapshot) return;
-  const processCounts = countBy(store.derivedSnapshot.humedales.shared, PRIMARY_PROCESS_FIELD);
+  const snapshot = getSnapshot();
+  if (!snapshot) return;
+  const processCounts = countBy(snapshot.humedales.shared, PRIMARY_PROCESS_FIELD);
   setText('legend-municipal', processCounts['Municipal'] || 0);
   setText('legend-oficio', processCounts['de Oficio'] || 0);
 
-  const treatmentCounts = countBy(store.derivedSnapshot.establecimientos.shared, SECONDARY_TREATMENT_FIELD);
+  const treatmentCounts = countBy(snapshot.establecimientos.shared, SECONDARY_TREATMENT_FIELD);
   setText('legend-sec-eliminacion', treatmentCounts['Eliminación'] || 0);
   setText('legend-sec-valorizacion', treatmentCounts['Valorización'] || 0);
   setText('legend-sec-recepcion', treatmentCounts['Recepción y Almacenamiento'] || 0);
@@ -85,7 +85,8 @@ export function populateFilterControls() {
   const regionSelect = document.getElementById('filter-region');
   const rubroSelect = document.getElementById('filter-rubro');
   const regions = knownRegions();
-  const secondaryFeatures = store.secondaryData && Array.isArray(store.secondaryData.features) ? store.secondaryData.features : [];
+  const secondaryData = getDataset('establecimientos');
+  const secondaryFeatures = secondaryData && Array.isArray(secondaryData.features) ? secondaryData.features : [];
   const rubros = getUniqueSorted(secondaryFeatures.map((feature) => feature.properties && feature.properties.rubro));
 
   fillSelect(
@@ -105,6 +106,7 @@ export function populateFilterControls() {
 
 function refreshComunaOptions() {
   const comunaSelect = document.getElementById('filter-comuna');
+  const filters = getFilters();
   const comunas = knownComunas(filters.region);
   fillSelect(
     comunaSelect,
@@ -120,6 +122,8 @@ function syncControls() {
   const regionSelect = document.getElementById('filter-region');
   const comunaSelect = document.getElementById('filter-comuna');
   const rubroSelect = document.getElementById('filter-rubro');
+  const filters = getFilters();
+  const view = getView();
 
   if (searchInput && document.activeElement !== searchInput) searchInput.value = filters.search;
   if (regionSelect) regionSelect.value = filters.region || '';
@@ -131,8 +135,8 @@ function syncControls() {
 
   const primaryToggle = document.getElementById('toggle-primary');
   const secondaryToggle = document.getElementById('toggle-secondary');
-  if (primaryToggle) primaryToggle.checked = viewerState.view.humedales;
-  if (secondaryToggle) secondaryToggle.checked = viewerState.view.establecimientos;
+  if (primaryToggle) primaryToggle.checked = view.humedales;
+  if (secondaryToggle) secondaryToggle.checked = view.establecimientos;
 
   syncDashboardSummary();
 }
@@ -147,7 +151,7 @@ function syncLegendPressed(attribute, selection) {
 
 export function toggleLegendValue(key, value) {
   const values = key === 'proceso' ? PRIMARY_PROCESS_VALUES : SECONDARY_TREATMENT_VALUES;
-  const current = filters[key];
+  const current = getFilters()[key];
   let next;
   if (!current) {
     next = values.filter((item) => item !== value);

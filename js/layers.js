@@ -8,8 +8,9 @@ import {
   HIGHLIGHT_CONFIG
 } from './config.js';
 import {
-  store,
-  viewerState,
+  getView,
+  getSnapshot,
+  getDataset,
   renderViewer,
   registerRenderHook,
   registerFitHandler
@@ -53,7 +54,8 @@ function buildCentroidData(data) {
 let pendingDataApply = false;
 
 export function applyDataToMap() {
-  if (!store.geojsonData) return;
+  const data = getDataset('humedales');
+  if (!data) return;
 
   if (!map.isStyleLoaded()) {
     if (!pendingDataApply) {
@@ -70,7 +72,7 @@ export function applyDataToMap() {
     map.addSource(CONFIG.sourceId, {
       type: 'geojson',
       promoteId: 'cod_humedal',
-      data: store.geojsonData
+      data
     });
   }
 
@@ -78,7 +80,7 @@ export function applyDataToMap() {
     map.addSource(CONFIG.centroidSourceId, {
       type: 'geojson',
       promoteId: 'cod_humedal',
-      data: buildCentroidData(store.geojsonData)
+      data: buildCentroidData(data)
     });
   }
 
@@ -122,7 +124,7 @@ export function applyDataToMap() {
     });
   }
 
-  setLayersVisibility(viewerState.view.humedales);
+  setLayersVisibility(getView().humedales);
   moveSecondaryToTop();
   renderViewer('load');
 }
@@ -199,7 +201,8 @@ function bindSecondaryInteractions() {
 let pendingSecondaryApply = false;
 
 export function applySecondaryToMap() {
-  if (!store.secondaryData) return;
+  const data = getDataset('establecimientos');
+  if (!data) return;
 
   if (!map.isStyleLoaded()) {
     if (!pendingSecondaryApply) {
@@ -216,7 +219,7 @@ export function applySecondaryToMap() {
     map.addSource(SECONDARY_CONFIG.sourceId, {
       type: 'geojson',
       promoteId: 'id_vu',
-      data: store.secondaryData
+      data
     });
   }
 
@@ -227,7 +230,7 @@ export function applySecondaryToMap() {
   });
 
   bindSecondaryInteractions();
-  setSecondaryVisibility(viewerState.view.establecimientos);
+  setSecondaryVisibility(getView().establecimientos);
   moveSecondaryToTop();
   renderViewer('load');
 }
@@ -240,7 +243,7 @@ function polygonGeometryFilter() {
 }
 
 function ensureHighlightLayers() {
-  if (!map.isStyleLoaded() || !store.derivedSnapshot) return;
+  if (!map.isStyleLoaded() || !getSnapshot()) return;
   if (!map.getSource(HIGHLIGHT_CONFIG.sourceId)) {
     map.addSource(HIGHLIGHT_CONFIG.sourceId, {
       type: 'geojson',
@@ -303,12 +306,13 @@ export function clearHighlight() {
 }
 
 export function highlightMatching(matcher) {
-  if (!store.derivedSnapshot) return;
+  const snapshot = getSnapshot();
+  if (!snapshot) return;
   const features = [];
-  store.derivedSnapshot.humedales.filtered.forEach((feature) => {
+  snapshot.humedales.filtered.forEach((feature) => {
     if (matcher(feature.properties || {})) features.push(withCapa(feature, 'humedales'));
   });
-  store.derivedSnapshot.establecimientos.filtered.forEach((feature) => {
+  snapshot.establecimientos.filtered.forEach((feature) => {
     if (matcher(feature.properties || {})) features.push(withCapa(feature, 'establecimientos'));
   });
   setHighlightFeatures(features);
@@ -318,25 +322,27 @@ export function highlightMatching(matcher) {
 // RENDER DE DATOS EN EL MAPA (setData)
 // ==========================================
 function renderMapData() {
-  if (!map.isStyleLoaded() || !store.derivedSnapshot) return;
+  const snapshot = getSnapshot();
+  if (!map.isStyleLoaded() || !snapshot) return;
+  const view = getView();
 
   const primary = map.getSource(CONFIG.sourceId);
   if (primary && typeof primary.setData === 'function') {
-    primary.setData({ type: 'FeatureCollection', features: store.derivedSnapshot.humedales.filtered });
+    primary.setData({ type: 'FeatureCollection', features: snapshot.humedales.filtered });
   }
 
   const centroids = map.getSource(CONFIG.centroidSourceId);
   if (centroids && typeof centroids.setData === 'function') {
-    centroids.setData(buildCentroidData({ features: store.derivedSnapshot.humedales.filtered }));
+    centroids.setData(buildCentroidData({ features: snapshot.humedales.filtered }));
   }
 
   const secondary = map.getSource(SECONDARY_CONFIG.sourceId);
   if (secondary && typeof secondary.setData === 'function') {
-    secondary.setData({ type: 'FeatureCollection', features: store.derivedSnapshot.establecimientos.filtered });
+    secondary.setData({ type: 'FeatureCollection', features: snapshot.establecimientos.filtered });
   }
 
-  setLayersVisibility(viewerState.view.humedales);
-  setSecondaryVisibility(viewerState.view.establecimientos);
+  setLayersVisibility(view.humedales);
+  setSecondaryVisibility(view.establecimientos);
   ensureHighlightLayers();
   clearHighlight();
 }
@@ -371,8 +377,9 @@ export function fitToFilteredResults() {
     clearTimeout(fitResultsTimer);
     fitResultsTimer = null;
   }
-  if (!store.filteredFeatures.length) return;
-  fitMapToData(store.filteredFeatures);
+  const snapshot = getSnapshot();
+  if (!snapshot || !snapshot.humedales.filtered.length) return;
+  fitMapToData(snapshot.humedales.filtered);
 }
 
 export function scheduleFitToFilteredResults() {
@@ -384,7 +391,9 @@ export function scheduleFitToFilteredResults() {
 }
 
 function fitToCurrentResultsNow() {
-  const features = [...store.filteredFeatures, ...store.filteredSecondaryFeatures];
+  const snapshot = getSnapshot();
+  if (!snapshot) return;
+  const features = [...snapshot.humedales.filtered, ...snapshot.establecimientos.filtered];
   if (!features.length) return;
   fitMapToData(features);
 }
