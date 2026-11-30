@@ -33,3 +33,13 @@
 - [x] Publicar en GitHub Pages con un workflow de GitHub Actions.
 - [x] Verificar que el layout del build es idéntico al anterior en escritorio y móvil (49 elementos, 0 diferencias).
 - [x] Verificar el build servido desde una subruta, como en GitHub Pages.
+
+## 5. Rendimiento
+
+- [x] Medir `setData` frente a `setFilter` sobre la fuente completa: `setData` del subconjunto termina antes (443 ms frente a 804 ms hasta `idle`), por lo que se mantiene.
+- [x] Medir el costo por cambio de filtro: ~30 ms de JS en el hilo principal; no se requiere debounce en la búsqueda.
+- [x] Reutilizar la derivación de cada capa cuando no cambian sus filtros y omitir `setData` de fuentes sin cambios.
+- [x] Calcular cada centroide de humedal una sola vez.
+- [x] Corregir la actualización del mapa durante el movimiento: usar `style.load` (`isStyleReady`) en lugar de `isStyleLoaded()`, que es falso mientras cargan teselas.
+- [x] Restaurar las capas tras cambiar el mapa base en `style.load`, sin esperar `idle` ni el respaldo de 2,5 s.
+- [x] Redondear las coordenadas de humedales a 6 decimales (3,69 MB a 1,93 MB; 0,49 MB comprimido).
