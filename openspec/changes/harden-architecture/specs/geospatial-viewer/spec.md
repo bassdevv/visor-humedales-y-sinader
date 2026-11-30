@@ -126,3 +126,32 @@ The system SHALL provide accessible chart summaries and SHALL keep filter update
 - **WHEN** the user interacts with existing features
 - **THEN** search, filters, legends, visibility toggles, popups, basemaps, navigation and export behave as before.
 
+
+## ADDED Requirements
+
+### Requirement: Carga inicial coordinada
+The system SHALL download both datasets in parallel, wait for both results, and then populate the controls, add the map layers and render the viewer exactly once.
+
+#### Scenario: Render inicial único
+- **GIVEN** the map style has loaded
+- **WHEN** both datasets finish downloading
+- **THEN** the filter controls are populated once
+- **AND** the derived snapshot is computed and rendered once with both layers.
+
+#### Scenario: Falla parcial
+- **GIVEN** one of the two datasets cannot be downloaded or is not a valid FeatureCollection
+- **WHEN** the initial load completes
+- **THEN** the other layer is loaded and fully operable
+- **AND** the status card shows the error for the failed layer.
+
+#### Scenario: Identificadores únicos
+- **GIVEN** the sources use `cod_humedal` and `id_vu` as `promoteId`
+- **WHEN** a dataset is loaded
+- **THEN** the identifiers are checked for uniqueness
+- **AND** a console warning reports how many are repeated, if any.
+
+#### Scenario: Restauración tras cambio de estilo
+- **GIVEN** the user switches the basemap
+- **WHEN** the new style is ready
+- **THEN** sources and layers are re-added and filled from the current snapshot
+- **AND** the snapshot is not derived again.

@@ -14,3 +14,11 @@
 - [x] Registrar los datasets cargados con `setDataset()`.
 - [x] Eliminar los alias `filteredFeatures` y `filteredSecondaryFeatures`; leer siempre el snapshot.
 - [x] Migrar `charts`, `export`, `filters`, `layers` y `data` a las funciones de acceso.
+
+## 3. Carga inicial coordinada
+
+- [x] Reemplazar `loadGeoJsonData()` y `loadSecondaryLayer()` por `loadDatasets()` con `Promise.allSettled`.
+- [x] Poblar controles, añadir capas y renderizar una sola vez al terminar ambas descargas.
+- [x] Validar la unicidad de `cod_humedal` e `id_vu` al cargar.
+- [x] Unificar `applyDataToMap()` y `applySecondaryToMap()` en `ensureMapLayers()`, sin derivar de nuevo el snapshot al cambiar de estilo.
+- [x] Verificar la carga con una de las dos capas no disponible.
