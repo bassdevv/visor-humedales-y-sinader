@@ -147,7 +147,6 @@ function syncLegendPressed(attribute, selection) {
 
 export function toggleLegendValue(key, value) {
   const values = key === 'proceso' ? PRIMARY_PROCESS_VALUES : SECONDARY_TREATMENT_VALUES;
-  const viewKey = key === 'proceso' ? 'humedales' : 'establecimientos';
   const current = filters[key];
   let next;
   if (!current) {
@@ -157,10 +156,7 @@ export function toggleLegendValue(key, value) {
   } else {
     next = [...current, value];
   }
-  // Espejo con el checkbox de la capa: ningún chip activo apaga la capa;
-  // cualquier chip activo la enciende.
-  const activate = next === null || next.length > 0;
-  updateViewerState({ filters: { [key]: next }, view: { [viewKey]: activate } }, 'legend');
+  updateViewerState({ filters: { [key]: next } }, 'legend');
 }
 
 export function resetFilters() {

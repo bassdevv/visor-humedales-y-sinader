@@ -115,22 +115,14 @@ export function initUi() {
   const primaryToggle = document.getElementById('toggle-primary');
   if (primaryToggle) {
     primaryToggle.addEventListener('change', () => {
-      const checked = primaryToggle.checked;
-      updateViewerState({
-        view: { humedales: checked },
-        filters: { proceso: checked ? null : [] }
-      }, 'toggle');
+      updateViewerState({ view: { humedales: primaryToggle.checked } }, 'toggle');
     });
   }
 
   const secondaryToggle = document.getElementById('toggle-secondary');
   if (secondaryToggle) {
     secondaryToggle.addEventListener('change', () => {
-      const checked = secondaryToggle.checked;
-      updateViewerState({
-        view: { establecimientos: checked },
-        filters: { tratamiento: checked ? null : [] }
-      }, 'toggle');
+      updateViewerState({ view: { establecimientos: secondaryToggle.checked } }, 'toggle');
     });
   }
 }
