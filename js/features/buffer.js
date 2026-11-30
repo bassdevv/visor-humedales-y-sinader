@@ -1,4 +1,4 @@
-import { map } from '../map/map.js';
+import { map, isStyleReady, whenStyleReady } from '../map/map.js';
 import { BUFFER_CONFIG, CONFIG, SECONDARY_CONFIG } from '../core/config.js';
 import { registerRenderHook } from '../core/state.js';
 import { moveSecondaryToTop } from '../map/layers.js';
@@ -108,10 +108,10 @@ function getBufferBeforeId() {
 export function applyBufferToMap() {
   if (!bufferData) return;
 
-  if (!map.isStyleLoaded()) {
+  if (!isStyleReady()) {
     if (!pendingBufferApply) {
       pendingBufferApply = true;
-      map.once('idle', () => {
+      whenStyleReady(() => {
         pendingBufferApply = false;
         applyBufferToMap();
       });

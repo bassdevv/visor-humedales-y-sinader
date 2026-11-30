@@ -23,6 +23,7 @@ const datasets = {
 };
 
 let snapshot = null;
+const layerCache = { humedales: null, establecimientos: null };
 let frozenFilters = null;
 let frozenView = null;
 
@@ -61,6 +62,7 @@ export function getDataset(capa) {
 export function setDataset(capa, data) {
   if (!(capa in datasets)) throw new Error(`Capa desconocida: ${capa}`);
   datasets[capa] = data;
+  layerCache[capa] = null;
 }
 
 function datasetFeatures(capa) {
@@ -132,18 +134,31 @@ export function knownComunas(region) {
   );
 }
 
+// Filtros que afectan a una capa: los comunes más sus categorías propias.
+function layerSignature(capa) {
+  const keys = ['search', 'region', 'comuna', ...LAYER_FILTERS[capa].categories.map((category) => category.key)];
+  return JSON.stringify(keys.map((key) => viewerState.filters[key]));
+}
+
+// Reutiliza la derivación previa si no cambió ningún filtro de la capa, de modo
+// que las vistas puedan comparar por identidad y omitir trabajo.
+function deriveLayer(capa, sharedOmitKey) {
+  const signature = layerSignature(capa);
+  const cached = layerCache[capa];
+  if (cached && cached.signature === signature) return cached.result;
+  const result = Object.freeze({
+    all: datasetFeatures(capa),
+    shared: filterLayer(capa, sharedOmitKey),
+    filtered: filterLayer(capa)
+  });
+  layerCache[capa] = { signature, result };
+  return result;
+}
+
 function deriveViewerData() {
   const derived = {
-    humedales: Object.freeze({
-      all: datasetFeatures('humedales'),
-      shared: filterLayer('humedales', 'proceso'),
-      filtered: filterLayer('humedales')
-    }),
-    establecimientos: Object.freeze({
-      all: datasetFeatures('establecimientos'),
-      shared: filterLayer('establecimientos', 'tratamiento'),
-      filtered: filterLayer('establecimientos')
-    })
+    humedales: deriveLayer('humedales', 'proceso'),
+    establecimientos: deriveLayer('establecimientos', 'tratamiento')
   };
   derived.charts = chartDataBuilder(derived);
   return Object.freeze(derived);

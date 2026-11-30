@@ -1,4 +1,4 @@
-import { map } from './map.js';
+import { map, isStyleReady, whenStyleReady } from './map.js';
 import {
   CONFIG,
   SECONDARY_CONFIG,
@@ -28,26 +28,30 @@ function buildProcessColorExpression(kind) {
   return expression;
 }
 
-function buildCentroidData(data) {
-  const features = data.features
-    .map((feature) => {
-      if (!feature.geometry) return null;
-      const bounds = new maplibregl.LngLatBounds();
-      extendBounds(bounds, feature.geometry.coordinates);
-      if (bounds.isEmpty()) return null;
+// Centroide de cada humedal, calculado una sola vez por entidad.
+const centroidCache = new WeakMap();
+
+function centroidOf(feature) {
+  if (centroidCache.has(feature)) return centroidCache.get(feature);
+  let centroid = null;
+  if (feature.geometry) {
+    const bounds = new maplibregl.LngLatBounds();
+    extendBounds(bounds, feature.geometry.coordinates);
+    if (!bounds.isEmpty()) {
       const center = bounds.getCenter();
-      return {
+      centroid = {
         type: 'Feature',
-        geometry: {
-          type: 'Point',
-          coordinates: [center.lng, center.lat]
-        },
+        geometry: { type: 'Point', coordinates: [center.lng, center.lat] },
         properties: feature.properties
       };
-    })
-    .filter(Boolean);
+    }
+  }
+  centroidCache.set(feature, centroid);
+  return centroid;
+}
 
-  return { type: 'FeatureCollection', features };
+function buildCentroidData(features) {
+  return { type: 'FeatureCollection', features: features.map(centroidOf).filter(Boolean) };
 }
 
 function addPrimaryLayers() {
@@ -66,7 +70,7 @@ function addPrimaryLayers() {
     map.addSource(CONFIG.centroidSourceId, {
       type: 'geojson',
       promoteId: 'cod_humedal',
-      data: buildCentroidData(data)
+      data: buildCentroidData(data.features)
     });
   }
 
@@ -205,10 +209,10 @@ function addSecondaryLayers() {
 let pendingEnsure = false;
 
 export function ensureMapLayers() {
-  if (!map.isStyleLoaded()) {
+  if (!isStyleReady()) {
     if (!pendingEnsure) {
       pendingEnsure = true;
-      map.once('idle', () => {
+      whenStyleReady(() => {
         pendingEnsure = false;
         ensureMapLayers();
       });
@@ -219,6 +223,8 @@ export function ensureMapLayers() {
   addPrimaryLayers();
   addSecondaryLayers();
   moveSecondaryToTop();
+  sentToMap.humedales = null;
+  sentToMap.establecimientos = null;
   renderMapData();
 }
 
@@ -230,7 +236,7 @@ function polygonGeometryFilter() {
 }
 
 function ensureHighlightLayers() {
-  if (!map.isStyleLoaded() || !getSnapshot()) return;
+  if (!isStyleReady() || !getSnapshot()) return;
   if (!map.getSource(HIGHLIGHT_CONFIG.sourceId)) {
     map.addSource(HIGHLIGHT_CONFIG.sourceId, {
       type: 'geojson',
@@ -279,7 +285,7 @@ function bringHighlightToTop() {
 }
 
 function setHighlightFeatures(features) {
-  if (!map.isStyleLoaded()) return;
+  if (!isStyleReady()) return;
   ensureHighlightLayers();
   const source = map.getSource(HIGHLIGHT_CONFIG.sourceId);
   if (source && typeof source.setData === 'function') {
@@ -308,24 +314,26 @@ export function highlightMatching(matcher) {
 // ==========================================
 // RENDER DE DATOS EN EL MAPA (setData)
 // ==========================================
+// Último subconjunto enviado a cada fuente; se compara por identidad.
+const sentToMap = { humedales: null, establecimientos: null };
+
 function renderMapData() {
   const snapshot = getSnapshot();
-  if (!map.isStyleLoaded() || !snapshot) return;
+  if (!snapshot) return;
   const view = getView();
 
   const primary = map.getSource(CONFIG.sourceId);
-  if (primary && typeof primary.setData === 'function') {
-    primary.setData({ type: 'FeatureCollection', features: snapshot.humedales.filtered });
-  }
-
   const centroids = map.getSource(CONFIG.centroidSourceId);
-  if (centroids && typeof centroids.setData === 'function') {
-    centroids.setData(buildCentroidData({ features: snapshot.humedales.filtered }));
+  if (primary && centroids && sentToMap.humedales !== snapshot.humedales.filtered) {
+    primary.setData({ type: 'FeatureCollection', features: snapshot.humedales.filtered });
+    centroids.setData(buildCentroidData(snapshot.humedales.filtered));
+    sentToMap.humedales = snapshot.humedales.filtered;
   }
 
   const secondary = map.getSource(SECONDARY_CONFIG.sourceId);
-  if (secondary && typeof secondary.setData === 'function') {
+  if (secondary && sentToMap.establecimientos !== snapshot.establecimientos.filtered) {
     secondary.setData({ type: 'FeatureCollection', features: snapshot.establecimientos.filtered });
+    sentToMap.establecimientos = snapshot.establecimientos.filtered;
   }
 
   setLayersVisibility(view.humedales);

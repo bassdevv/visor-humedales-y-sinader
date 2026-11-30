@@ -1,4 +1,4 @@
-import { map } from './map.js';
+import { map, setMapStyle, whenStyleReady } from './map.js';
 import { CONFIG, DARK_BASEMAP_PALETTE } from '../core/config.js';
 import { ensureMapLayers } from './layers.js';
 import { applyBufferToMap } from '../features/buffer.js';
@@ -58,18 +58,14 @@ export function setBasemap(styleName) {
 
   applyChartTheme();
 
-  // MapLibre descarta las capas al cambiar de estilo. Esperamos a que el
-  // nuevo estilo esté completamente estable (idle) para restaurar los datos.
+  // MapLibre descarta las capas al cambiar de estilo; se restauran apenas el
+  // nuevo estilo está listo. El token descarta restauraciones de estilos previos.
   const token = ++styleRestoreToken;
-  let restored = false;
-  const restoreData = () => {
-    if (restored || token !== styleRestoreToken || !map.isStyleLoaded()) return;
-    restored = true;
+  setMapStyle(CONFIG.styles[styleName]);
+  whenStyleReady(() => {
+    if (token !== styleRestoreToken) return;
     tintDarkBasemap();
     ensureMapLayers();
     applyBufferToMap();
-  };
-  map.once('idle', restoreData);
-  setTimeout(restoreData, 2500);
-  map.setStyle(CONFIG.styles[styleName]);
+  });
 }

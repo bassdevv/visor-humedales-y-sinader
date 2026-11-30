@@ -14,3 +14,25 @@ export const map = new maplibregl.Map({
 
 // Añadir controles de navegación nativos (zoom, rotación, inclinación)
 map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
+
+// Estilo listo para añadir fuentes y capas. A diferencia de isStyleLoaded(),
+// no depende de que terminen de cargar las teselas.
+let styleReady = false;
+map.on('style.load', () => {
+  styleReady = true;
+});
+
+export function isStyleReady() {
+  return styleReady;
+}
+
+export function whenStyleReady(fn) {
+  if (styleReady) fn();
+  else map.once('style.load', fn);
+}
+
+// diff: false fuerza una recarga completa, que siempre emite style.load.
+export function setMapStyle(style) {
+  styleReady = false;
+  map.setStyle(style, { diff: false });
+}
