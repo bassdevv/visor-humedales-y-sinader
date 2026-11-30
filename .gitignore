@@ -9,3 +9,7 @@ desktop.ini
 node_modules/
 npm-debug.log*
 dist/
+
+# Playwright
+test-results/
+playwright-report/
