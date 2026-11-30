@@ -1,19 +1,21 @@
-# Prueba, compila con Vite y publica dist/ en GitHub Pages en cada push a main.
-name: Deploy
+# En cada Pull Request hacia main: pruebas unitarias, build y pruebas de navegador.
+# En cada push a main (por ejemplo, al hacer merge): lo mismo y además publica en GitHub Pages.
+name: CI y despliegue
 
 on:
   push:
+    branches: [main]
+  pull_request:
     branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
+# Un Pull Request nuevo cancela su ejecución anterior; un despliegue en curso nunca se cancela.
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -27,7 +29,8 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - uses: actions/upload-pages-artifact@v3
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
         with:
           path: dist
 
@@ -47,10 +50,20 @@ jobs:
       - run: npm run test:e2e
         env:
           CI: true
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: test-results/
+          retention-days: 7
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
