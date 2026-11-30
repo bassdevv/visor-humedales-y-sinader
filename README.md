@@ -1,6 +1,6 @@
 # Visor Geoespacial: Humedales Urbanos y Establecimientos SINADER
 
-Visor web geospacial **Zero-Server** (100% estático) que cruza los **Humedales Urbanos**
+Visor web geospacial **Zero-Server** (sitio estático, sin backend) que cruza los **Humedales Urbanos**
 (SIMBIO / MMA) con los **establecimientos industriales SINADER 2024**, permitiendo explorar,
 filtrar, analizar y exportar ambas capas directamente en el navegador, sin backend ni claves
 de API.
@@ -63,7 +63,8 @@ exportación y análisis de buffer.
 | --- | --- |
 | Estructura | HTML5 semántico |
 | Estilos | [Tailwind CSS 3](https://tailwindcss.com/) vía CDN (`darkMode: 'class'`) + `css/styles.css` |
-| Lógica | **Vanilla JS** con ES Modules nativos (sin build, sin bundler) |
+| Lógica | **Vanilla JS** con ES Modules y componentes HTML |
+| Build | [Vite](https://vite.dev/) (genera el sitio estático en `dist/`) |
 | Mapas | [MapLibre GL JS 4.7.1](https://maplibre.org/) |
 
 ## Tecnologías
@@ -73,13 +74,13 @@ exportación y análisis de buffer.
 | Gráficos | [Chart.js 4.4.7](https://www.chartjs.org/) (dashboard, carga bajo demanda por CDN) |
 | Geoespacial | [Turf.js 7.0](https://turfjs.org/) (buffers, carga bajo demanda) |
 | Export Shapefile | [@mapbox/shp-write](https://github.com/mapbox/shp-write) (carga bajo demanda) |
-| Datos | GeoJSON estático (`./data/*.geojson`) |
-| Hosting | GitHub Pages |
-| Arquitectura | Zero-Server (sin backend, sin compilación) |
+| Datos | GeoJSON estático (`public/data/*.geojson`) |
+| Hosting | GitHub Pages, publicado con GitHub Actions |
+| Arquitectura | Zero-Server (sin backend ni claves de API) |
 | Metodología | **Spec-Driven Development (SDD)** con **OpenSpec** |
 
-**Sin dependencias de build**: no hay `npm install` ni empaquetado. El navegador carga los
-módulos ES directamente.
+**Desarrollo**: `npm install` y `npm run dev`. `npm run build` genera `dist/`, que la GitHub
+Action publica en Pages en cada push a `main`.
 
 ---
 
@@ -90,7 +91,7 @@ módulos ES directamente.
 - **Establecimientos SINADER 2024**: Registro de establecimientos que declaran transferencias
   de residuos (Ventanilla Única / MMA).
 
-Los datos se incluyen como artefactos GeoJSON minificados en `data/`; el navegador nunca
+Los datos se incluyen como artefactos GeoJSON minificados en `public/data/`; el navegador nunca
 procesa archivos XLSX.
 
 ---

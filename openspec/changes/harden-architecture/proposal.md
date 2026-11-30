@@ -11,6 +11,7 @@ Una revisión de arquitectura del visor terminado encontró puntos débiles que 
 - Tailwind se carga desde el Play CDN, que compila en el navegador y no está pensado para producción; las librerías externas no tienen SRI.
 - No hay pruebas automatizadas de la lógica pura de filtrado y normalización.
 - La documentación de funciones es irregular.
+- `index.html` concentra todo el marcado de la interfaz y los módulos JS están en una sola carpeta.
 
 ## What Changes
 
@@ -20,6 +21,7 @@ Una revisión de arquitectura del visor terminado encontró puntos débiles que 
 - Precalcular centroides y filtrar en el mapa sin reenviar el GeoJSON completo; reducir el peso de los datos.
 - Reemplazar el Play CDN de Tailwind por CSS precompilado y añadir SRI a las dependencias de CDN.
 - Añadir pruebas unitarias con `node:test`, sin dependencias.
+- Agrupar los módulos por capa, extraer la interfaz a componentes HTML e incorporar Vite como build estático, publicado con GitHub Actions.
 - Documentar cada función en español.
 
 ## Capabilities

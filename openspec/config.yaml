@@ -3,8 +3,8 @@ name: visor-geoespacial-zero-server
 description: Visor web geoespacial ligero Zero-Server desplegado en GitHub Pages con MapLibre GL JS y Tailwind CSS.
 
 context: |
-  Runtime: navegador, HTML5 estático + Vanilla JS con módulos ES nativos.
+  Runtime: navegador, sitio estático generado con Vite (Vanilla JS, módulos ES, componentes HTML).
   Estilos: Tailwind CSS + css/styles.css.
   Mapas: MapLibre GL JS.
-  Arquitectura: Zero-Server, módulos ES sin paso de build (KISS).
-  Hosting: GitHub Pages.
+  Arquitectura: Zero-Server (sin backend), módulos ES agrupados por capa (KISS).
+  Hosting: GitHub Pages, publicado con GitHub Actions.
