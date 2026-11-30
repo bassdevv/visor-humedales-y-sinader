@@ -16,6 +16,12 @@ The system SHALL maintain exactly one authoritative in-memory filter state that 
 - **THEN** the change is applied through a single update entry point
 - **AND** exactly one derivation and one render are triggered for that state change.
 
+#### Scenario: Estado de solo lectura
+- **GIVEN** any module other than the state module
+- **WHEN** it reads the filters, the layer visibility, the loaded datasets or the derived snapshot
+- **THEN** it receives frozen, read-only values through accessor functions
+- **AND** the only way to change filters or visibility is the single update entry point.
+
 #### Scenario: Sin resultados divergentes
 - **GIVEN** any combination of active filters
 - **WHEN** the map, counters, charts and export are rendered
