@@ -1,4 +1,5 @@
 import { setBasemap } from '../map/basemaps.js';
+import { addMapControls } from '../map/controls.js';
 import { fitToFilteredResults, scheduleFitToFilteredResults } from '../map/layers.js';
 import { resizeCharts } from '../features/charts.js';
 import { updateViewerState, requestFitToCurrentResults } from '../core/state.js';
@@ -14,9 +15,7 @@ export function initUi() {
   document.getElementById('btn-light').addEventListener('click', () => setBasemap('light'));
   document.getElementById('btn-dark').addEventListener('click', () => setBasemap('dark'));
 
-  document.getElementById('btn-fit-bounds').addEventListener('click', () => {
-    fitToFilteredResults();
-  });
+  addMapControls({ onFit: fitToFilteredResults });
 
   const searchInput = document.getElementById('filter-search');
   const regionSelect = document.getElementById('filter-region');

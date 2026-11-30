@@ -183,6 +183,19 @@ html.dark .maplibregl-popup-tip {
   background: rgba(255, 255, 255, 0.30) !important;
 }
 
+/* Botón de centrar: mismo tamaño y tono de ícono que los controles nativos. */
+.maplibregl-ctrl-group .maplibregl-ctrl-fit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #333;
+}
+
+.maplibregl-ctrl-fit svg {
+  width: 15px;
+  height: 15px;
+}
+
 html.dark .maplibregl-ctrl-group button {
   filter: invert(1) brightness(1.5);
 }

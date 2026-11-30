@@ -13,9 +13,6 @@ export const map = new maplibregl.Map({
   attributionControl: true
 });
 
-// Añadir controles de navegación nativos (zoom, rotación, inclinación)
-map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
-
 // Estilo listo para añadir fuentes y capas. A diferencia de isStyleLoaded(),
 // no depende de que terminen de cargar las teselas.
 let styleReady = false;
